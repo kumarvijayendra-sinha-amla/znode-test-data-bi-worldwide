@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts > SAN-040: Verify the Prop 65 attribute is a Text Area in the product family",
+  "scenario": {
+    "summary": "Data check: the PIM attribute Prop65 exists as a Text Area and belongs to a product attribute family (the Znode Admin console UI needs an e-mailed code, so the check reads the resolved definition).",
+    "steps": [
+      "Read the resolved attribute definition"
+    ],
+    "entitiesTouched": [
+      "product_attributes"
+    ],
+    "stateChanges": [],
+    "assertions": [
+      "Attribute Prop65 exists with type Text Area and belongs to a product family/group"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases SAN-040, SAN-038",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)"
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PIM_ATTRIBUTE_IN_FAMILY",
+      "alias": "attr",
+      "params": {
+        "attributeCode": "Prop65",
+        "attributeType": "Text Area"
+      }
+    }
+  ],
+  "linkedCases": [
+    "SAN-040",
+    "SAN-038"
+  ],
+  "sources": [
+    {
+      "value": "attr",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:17",
+      "kind": "literal",
+      "keyPath": "ATTR",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "Prop65",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:47",
+      "kind": "literal",
+      "keyPath": "PROP65_ATTRIBUTE_CODE",
+      "sensitive": false,
+      "profiled": false,
+      "role": "expected-output"
+    },
+    {
+      "value": "Text Area",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:48",
+      "kind": "literal",
+      "keyPath": "PROP65_ATTRIBUTE_TYPE",
+      "sensitive": false,
+      "profiled": false,
+      "role": "expected-output"
+    },
+    {
+      "value": "0",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:377",
+      "kind": "literal",
+      "keyPath": "expected",
+      "sensitive": false,
+      "profiled": false,
+      "role": "expected-output"
+    },
+    {
+      "value": "0",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:378",
+      "kind": "literal",
+      "keyPath": "expected",
+      "sensitive": false,
+      "profiled": false,
+      "role": "expected-output"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

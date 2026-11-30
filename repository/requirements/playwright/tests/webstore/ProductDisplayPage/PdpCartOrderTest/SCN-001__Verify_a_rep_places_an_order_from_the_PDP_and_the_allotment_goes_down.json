@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts > SCN-001: Verify a rep places an order from the PDP and the allotment goes down",
+  "scenario": {
+    "summary": "A rep redeems one unit of a size from the PDP and places the order; the remaining allotment for that size goes down by 1.",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90)",
+      "In Web Admin (/admin) > Users find the created user @rep.userName and click Manage > Shop As",
+      "Open the PDP of @product.name and read the remaining allotment of the first size",
+      "Enter 1 and Redeem Now",
+      "Place the order",
+      "Reopen the PDP"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [
+      "The test places an order (created-by-test); the order and the created user are kept (user decision 2026-11-27)",
+      "The rep's allotment for one size goes down by 1"
+    ],
+    "assertions": [
+      "The order is placed",
+      "The remaining allotment of that size is 1 lower"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases SCN-001",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key."
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM"
+      }
+    },
+    {
+      "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+      "alias": "preset",
+      "params": {
+        "productSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "USER_BIWW_REP",
+      "alias": "rep",
+      "params": {
+        "store": "BNJM",
+        "role": "Sales Rep",
+        "preset": "@preset.presetName"
+      }
+    }
+  ],
+  "linkedCases": [
+    "SCN-001"
+  ],
+  "sources": [
+    {
+      "value": "product",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:14",
+      "kind": "literal",
+      "keyPath": "PRODUCT",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "preset",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:15",
+      "kind": "literal",
+      "keyPath": "PRESET",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "rep",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:16",
+      "kind": "literal",
+      "keyPath": "REP",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "1",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:116",
+      "kind": "literal",
+      "keyPath": "enterQuantityInRowsThatAccept",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "1",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:30",
+      "kind": "literal",
+      "keyPath": "QUANTITY",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

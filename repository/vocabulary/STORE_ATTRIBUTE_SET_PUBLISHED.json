@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "key": "STORE_ATTRIBUTE_SET_PUBLISHED",
+  "entity": "store_attribute_values",
+  "type": "attribute_set_published",
+  "constraints": {
+    "attributeCode": "{attributeCode}",
+    "attributeValue": "generated",
+    "published": "true"
+  },
+  "scope": {
+    "store": "{store}"
+  },
+  "usage": "consumable",
+  "description": "Sets one store-level global attribute of the store (e.g. the PDP allotments heading) and publishes the store; teardown restores the previous value and publishes the store again.",
+  "declaredParams": {
+    "store": {
+      "type": "string",
+      "description": "Store code (ZnodePortal.StoreCode)"
+    },
+    "attributeCode": {
+      "type": "string",
+      "description": "Global attribute code of entity Store"
+    }
+  },
+  "status": "active"
+}

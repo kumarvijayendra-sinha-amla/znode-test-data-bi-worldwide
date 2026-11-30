@@ -36,3 +36,4 @@ localTrustedCert: work/certs/localhost-dev.cer
 entityTerms:
   promotion: [promotion, coupon]
   user: [user, customer, account, register]
+  product_variants: [UpdateAssociatedProduct, Products/Publish]

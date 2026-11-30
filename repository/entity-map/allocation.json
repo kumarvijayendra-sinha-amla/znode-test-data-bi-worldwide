@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "entity": "allocation",
+  "tables": [
+    "cso.TblCustom_Allocations"
+  ],
+  "joins": [],
+  "properties": {
+    "allocationId": "cso.TblCustom_Allocations.Id",
+    "salesRepEmail": "cso.TblCustom_Allocations.SalesRepEmail",
+    "parentSku": "cso.TblCustom_Allocations.ParentSKU",
+    "childSku": "cso.TblCustom_Allocations.ChildSKU",
+    "quantityAllocated": "cso.TblCustom_Allocations.QuantityAllocated",
+    "currentlyRedeemed": "cso.TblCustom_Allocations.CurrentlyRedeemed",
+    "quantityRemaining": "cso.TblCustom_Allocations.QuantityRemaining",
+    "status": "cso.TblCustom_Allocations.Status",
+    "createdDate": "cso.TblCustom_Allocations.CreatedDate"
+  },
+  "maskedColumns": [
+    "cso.TblCustom_Allocations.SalesRepEmail"
+  ],
+  "schemaFingerprint": "sha256:8f3f484219eba85b2c478aed92ec9de99a2520a976638c99ebcb4265bf4b1843",
+  "scannedAt": "2026-11-27T00:00:00Z",
+  "status": "active"
+}

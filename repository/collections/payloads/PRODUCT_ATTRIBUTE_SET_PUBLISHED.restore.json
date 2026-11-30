@@ -1,0 +1,11 @@
+{
+  "SKU": "{productSku}",
+  "LocaleCode": "{localeCode}",
+  "PIMAttributeCodeValueList": [
+    {
+      "AttributeCode": "{attributeCode}",
+      "AttributeValues": "{previousValue}"
+    }
+  ],
+  "IsPublish": "{republish}"
+}

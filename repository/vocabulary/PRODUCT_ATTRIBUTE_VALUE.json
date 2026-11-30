@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "key": "PRODUCT_ATTRIBUTE_VALUE",
+  "entity": "product_attributes",
+  "type": "product_attribute_value",
+  "constraints": {
+    "productSku": "{productSku}",
+    "attributeCode": "{attributeCode}"
+  },
+  "scope": {},
+  "usage": "read-only",
+  "description": "Current PIM value of one product attribute (default locale) of a product, e.g. Prop65, ShippingInformation, LongDescription; empty string when none. Used to restore the value after a test changes it.",
+  "declaredParams": {
+    "productSku": {
+      "type": "string",
+      "description": "PIM product SKU"
+    },
+    "attributeCode": {
+      "type": "string",
+      "description": "PIM attribute code"
+    }
+  },
+  "status": "active"
+}

@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts > EDG-025: Verify the PDP is usable at 1440, 1024, 768 and 375 widths",
+  "scenario": {
+    "summary": "At viewport widths 1440, 1024, 768 and 375 (emulation only; real devices manual) the PDP has no horizontal scroll, all content is reachable and no price is shown.",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90)",
+      "In Web Admin (/admin) > Users find the created user @rep.userName and click Manage > Shop As",
+      "Open the PDP of @product.name",
+      "For each width 1440, 1024, 768, 375: resize and inspect"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [],
+    "assertions": [
+      "No horizontal scroll at any width",
+      "Name, variants and information sections are reachable",
+      "No price is shown"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases EDG-025",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key."
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM"
+      }
+    },
+    {
+      "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+      "alias": "preset",
+      "params": {
+        "productSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "USER_BIWW_REP",
+      "alias": "rep",
+      "params": {
+        "store": "BNJM",
+        "role": "Sales Rep",
+        "preset": "@preset.presetName"
+      }
+    }
+  ],
+  "linkedCases": [
+    "EDG-025"
+  ],
+  "sources": [
+    {
+      "value": "product",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:13",
+      "kind": "literal",
+      "keyPath": "PRODUCT",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "preset",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:14",
+      "kind": "literal",
+      "keyPath": "PRESET",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "rep",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:15",
+      "kind": "literal",
+      "keyPath": "REP",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "Sales Rep",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:40",
+      "kind": "literal",
+      "keyPath": "ROLE_SALES_REP",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "1440",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:44",
+      "kind": "literal",
+      "keyPath": "WIDTHS.0",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "1024",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:44",
+      "kind": "literal",
+      "keyPath": "WIDTHS.1",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "768",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:44",
+      "kind": "literal",
+      "keyPath": "WIDTHS.2",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "375",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:44",
+      "kind": "literal",
+      "keyPath": "WIDTHS.3",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "name",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:348",
+      "kind": "literal",
+      "keyPath": "verifyReachable",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "variants",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:349",
+      "kind": "literal",
+      "keyPath": "verifyReachable",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "delivery",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:350",
+      "kind": "literal",
+      "keyPath": "verifyReachable",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "productDetails",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:351",
+      "kind": "literal",
+      "keyPath": "verifyReachable",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "additionalInformation",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:352",
+      "kind": "literal",
+      "keyPath": "verifyReachable",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "prop65",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:353",
+      "kind": "literal",
+      "keyPath": "verifyReachable",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

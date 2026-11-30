@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "key": "PRODUCT_ATTRIBUTE_SET_PUBLISHED",
+  "entity": "product_attributes",
+  "type": "attribute_set_published",
+  "constraints": {
+    "productSku": "{productSku}",
+    "attributeCode": "{attributeCode}",
+    "attributeValue": "generated",
+    "published": "{publish}"
+  },
+  "scope": {},
+  "usage": "consumable",
+  "description": "Sets one Text Area PIM attribute of an existing product (Prop65, ShippingInformation, LongDescription) to a run-unique text and publishes that product (publish=false: saves only); teardown restores the previous value and republishes.",
+  "declaredParams": {
+    "productSku": {
+      "type": "string",
+      "description": "PIM product SKU"
+    },
+    "attributeCode": {
+      "type": "string",
+      "description": "PIM attribute code"
+    },
+    "publish": {
+      "type": "boolean",
+      "description": "Optional: false = save without publishing (teardown still restores and publishes); left out = publish",
+      "optional": true
+    }
+  },
+  "status": "active"
+}

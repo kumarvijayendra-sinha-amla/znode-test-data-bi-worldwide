@@ -1,0 +1,8 @@
+{
+  "PimProductTypeAssociationId": "{associationId}",
+  "PimParentProductId": "{parentPimProductId}",
+  "PimProductId": "{childPimProductId}",
+  "DisplayOrder": "{previousDisplayOrder}",
+  "IsDefault": "{isDefault}",
+  "BundleQuantity": "{bundleQuantity}"
+}

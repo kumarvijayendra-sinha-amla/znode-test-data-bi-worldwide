@@ -1,0 +1,134 @@
+{
+  "schemaVersion" : 1,
+  "key" : "PRODUCT_VARIANT_ORDER_SET_PUBLISHED",
+  "spec" : {
+    "file" : "specs/znode-web-v1-api.json",
+    "operations" : [ "PUT /Products/UpdateAssociatedProduct", "POST /Products/Publish" ]
+  },
+  "create" : {
+    "steps" : [ {
+      "name" : "keepOrder",
+      "method" : "PUT",
+      "path" : "/Products/UpdateAssociatedProduct",
+      "payloadTemplate" : "payloads/PRODUCT_VARIANT_ORDER_SET_PUBLISHED.keepOrder.json",
+      "undo" : {
+        "method" : "POST",
+        "path" : "/Products/Publish",
+        "bodyTemplate" : "payloads/PRODUCT_VARIANT_ORDER_SET_PUBLISHED.publish.json"
+      }
+    }, {
+      "name" : "setOrder",
+      "method" : "PUT",
+      "path" : "/Products/UpdateAssociatedProduct",
+      "payloadTemplate" : "payloads/PRODUCT_VARIANT_ORDER_SET_PUBLISHED.setOrder.json",
+      "undo" : {
+        "method" : "PUT",
+        "path" : "/Products/UpdateAssociatedProduct",
+        "bodyTemplate" : "payloads/PRODUCT_VARIANT_ORDER_SET_PUBLISHED.restoreOrder.json"
+      }
+    }, {
+      "name" : "publish",
+      "method" : "POST",
+      "path" : "/Products/Publish",
+      "payloadTemplate" : "payloads/PRODUCT_VARIANT_ORDER_SET_PUBLISHED.publish.json"
+    } ],
+    "id" : "{associationId}",
+    "inputsFromDb" : {
+      "associationId" : {
+        "key" : "PRODUCT_VARIANT_ASSOCIATION",
+        "output" : "associationId",
+        "params" : {
+          "productSku" : "{productSku}",
+          "variantSku" : "{variantSku}"
+        }
+      },
+      "parentPimProductId" : {
+        "key" : "PRODUCT_VARIANT_ASSOCIATION",
+        "output" : "parentPimProductId",
+        "params" : {
+          "productSku" : "{productSku}",
+          "variantSku" : "{variantSku}"
+        }
+      },
+      "childPimProductId" : {
+        "key" : "PRODUCT_VARIANT_ASSOCIATION",
+        "output" : "childPimProductId",
+        "params" : {
+          "productSku" : "{productSku}",
+          "variantSku" : "{variantSku}"
+        }
+      },
+      "previousDisplayOrder" : {
+        "key" : "PRODUCT_VARIANT_ASSOCIATION",
+        "output" : "displayOrder",
+        "params" : {
+          "productSku" : "{productSku}",
+          "variantSku" : "{variantSku}"
+        }
+      },
+      "isDefault" : {
+        "key" : "PRODUCT_VARIANT_ASSOCIATION",
+        "output" : "isDefault",
+        "params" : {
+          "productSku" : "{productSku}",
+          "variantSku" : "{variantSku}"
+        }
+      },
+      "bundleQuantity" : {
+        "key" : "PRODUCT_VARIANT_ASSOCIATION",
+        "output" : "bundleQuantity",
+        "params" : {
+          "productSku" : "{productSku}",
+          "variantSku" : "{variantSku}"
+        }
+      }
+    },
+    "constants" : {
+      "revisionType" : "PRODUCTION",
+      "targetPublishState" : "PRODUCTION"
+    },
+    "generated" : {
+      "uniqueSuffix" : {
+        "kind" : "uniqueSuffix"
+      }
+    },
+    "runIdTag" : {
+      "step" : "setOrder",
+      "field" : "/Custom1",
+      "format" : "TDA-{runId}-",
+      "property" : "childSku"
+    },
+    "outputs" : {
+      "productSku" : {
+        "from" : "value",
+        "name" : "productSku"
+      },
+      "variantSku" : {
+        "from" : "value",
+        "name" : "variantSku"
+      },
+      "displayOrder" : {
+        "from" : "payload",
+        "step" : "setOrder",
+        "pointer" : "/DisplayOrder"
+      },
+      "previousDisplayOrder" : {
+        "from" : "value",
+        "name" : "previousDisplayOrder"
+      },
+      "parentPimProductId" : {
+        "from" : "value",
+        "name" : "parentPimProductId"
+      }
+    }
+  },
+  "teardown" : {
+    "notRemovable" : true,
+    "reason" : "Existing variant association: the previous display order is restored and the product republished by the step undos"
+  },
+  "specFingerprint" : "sha256:7bad6b620b46fa41f5ef20f0e13757e8e259962c293a512531c4eee03d9b7b17",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T09:00:57Z",
+  "verifiedHash" : "sha256:656d6a59d7cbd3dd8abf3c25cd4390e405180d956b90b7cbc04e4f122e8a9ae1"
+}

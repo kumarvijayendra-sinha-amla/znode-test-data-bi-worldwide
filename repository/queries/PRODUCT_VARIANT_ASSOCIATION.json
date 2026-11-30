@@ -1,0 +1,14 @@
+{
+  "schemaVersion" : 1,
+  "key" : "PRODUCT_VARIANT_ASSOCIATION",
+  "sql" : "SELECT TOP 1 ta.PimProductTypeAssociationId AS associationId, ta.PimParentProductId AS parentPimProductId, ta.PimProductId AS childPimProductId, ta.PimAttributeId AS pimAttributeId, ta.DisplayOrder AS displayOrder, ta.IsDefault AS isDefault, ta.BundleQuantity AS bundleQuantity FROM dbo.ZnodePimProductTypeAssociation ta INNER JOIN dbo.ZnodePimProduct pp ON pp.PimProductId = ta.PimParentProductId INNER JOIN dbo.ZnodePimProduct v ON v.PimProductId = ta.PimProductId WHERE pp.SKU = @productSku AND v.SKU = @variantSku AND NOT EXISTS (SELECT ta2.PimProductTypeAssociationId FROM dbo.ZnodePimProductTypeAssociation ta2 WHERE ta2.PimParentProductId = ta.PimParentProductId AND ta2.PimAttributeId IS NOT NULL) ORDER BY ta.PimProductTypeAssociationId",
+  "params" : [ "productSku", "variantSku" ],
+  "outputs" : [ "associationId", "parentPimProductId", "childPimProductId", "pimAttributeId", "displayOrder", "isDefault", "bundleQuantity" ],
+  "identity" : "associationId",
+  "schemaFingerprint" : "sha256:0a86761b470f2625a1b0e8fae3fe69744d665a79447f293619dad279a857c4dd",
+  "vocabularyFingerprint" : "sha256:b9da577187cec0f25043f329f9e4015bad1cb41333a2edc587b5e045c088d48b",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T08:59:53Z",
+  "verifiedHash" : "sha256:db5ee88aa26257bc67cea38cbc3fdc1be00570a5fd05c8b5b30eb4b655286eef"
+}

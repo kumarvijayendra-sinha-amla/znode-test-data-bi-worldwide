@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpPublishTest.spec.ts > SAN-019: Verify Product Details shows the Long Description",
+  "scenario": {
+    "summary": "After the product's Long Description is set (run-unique text) and the product published, the PDP's Product Details section shows that text.",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90)",
+      "In Web Admin (/admin) > Users find the created user @rep.userName and click Manage > Shop As",
+      "Open the PDP of @product.name",
+      "Read the Product Details section"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [
+      "Collections change Admin data and publish; teardown restores the previous values and publishes again"
+    ],
+    "assertions": [
+      "Product Details text equals @longDesc.attributeValue"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases SAN-019",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key."
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM"
+      }
+    },
+    {
+      "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+      "alias": "preset",
+      "params": {
+        "productSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "USER_BIWW_REP",
+      "alias": "rep",
+      "params": {
+        "store": "BNJM",
+        "role": "Sales Rep",
+        "preset": "@preset.presetName"
+      }
+    },
+    {
+      "key": "PRODUCT_ATTRIBUTE_SET_PUBLISHED",
+      "alias": "longDesc",
+      "params": {
+        "productSku": "@product.parentProductSku",
+        "attributeCode": "LongDescription"
+      }
+    }
+  ],
+  "linkedCases": [
+    "SAN-019"
+  ],
+  "sources": [
+    {
+      "value": "longDesc",
+      "location": "tests/webstore/ProductDisplayPage/PdpPublishTest.spec.ts:18",
+      "kind": "literal",
+      "keyPath": "LONG_DESC",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion" : 1,
+  "key" : "STORE_ATTRIBUTE_VALUE",
+  "sql" : "SELECT TOP 1 p.StoreCode AS storeCode, p.PortalId AS portalId, ga.GlobalAttributeId AS globalAttributeId, ga.AttributeCode AS attributeCode, CONCAT(gavl.AttributeValue, NULL) AS attributeValue FROM dbo.ZnodeGlobalAttribute ga INNER JOIN dbo.ZnodeGlobalEntity ge ON ge.GlobalEntityId = ga.GlobalEntityId INNER JOIN dbo.ZnodePortal p ON p.StoreCode = @store LEFT JOIN dbo.ZnodePortalGlobalAttributeValue gav ON gav.PortalId = p.PortalId AND gav.GlobalAttributeId = ga.GlobalAttributeId LEFT JOIN dbo.ZnodePortalGlobalAttributeValueLocale gavl ON gavl.PortalGlobalAttributeValueId = gav.PortalGlobalAttributeValueId AND gavl.LocaleId = @localeId WHERE ge.EntityName = @globalEntity AND ga.AttributeCode = @attributeCode AND (@preferred IS NULL OR p.StoreCode = @preferred) ORDER BY p.PortalId, ga.GlobalAttributeId",
+  "params" : [ "store", "localeId", "globalEntity", "attributeCode", "preferred" ],
+  "constants" : {
+    "localeId" : "1",
+    "globalEntity" : "Store"
+  },
+  "outputs" : [ "storeCode", "portalId", "globalAttributeId", "attributeCode", "attributeValue" ],
+  "identity" : "storeCode",
+  "schemaFingerprint" : "sha256:08d5f0201ec902a8fc7d7dfc9c927476edcb2b71c5f92ac3aa3d5eb65a8e97a1",
+  "vocabularyFingerprint" : "sha256:17bd608382f0c9dcd16d1c98d6dc5dc683f130e7c3edede1874c21d5a07a7d06",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T10:44:13Z",
+  "verifiedHash" : "sha256:59802552205b95b910216d75298764d17abfc09bd25331b119e479f99cb5b259"
+}

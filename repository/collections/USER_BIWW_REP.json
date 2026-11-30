@@ -1,0 +1,69 @@
+{
+  "schemaVersion" : 1,
+  "key" : "USER_BIWW_REP",
+  "spec" : {
+    "file" : "specs/Znode Custom API V1.json",
+    "operations" : [ "POST /BIWWCustomer/CreateSingleCustomerWithAdditionalField" ]
+  },
+  "create" : {
+    "steps" : [ {
+      "name" : "createCustomer",
+      "method" : "POST",
+      "path" : "/BIWWCustomer/CreateSingleCustomerWithAdditionalField",
+      "payloadTemplate" : "payloads/USER_BIWW_REP.create.json"
+    } ],
+    "id" : "{uniqueSuffix}",
+    "inputsFromDb" : { },
+    "constants" : {
+      "firstName" : "TDA",
+      "isActive" : true,
+      "emailOptIn" : false,
+      "smsOptIn" : false,
+      "market" : "Corporate"
+    },
+    "generated" : {
+      "uniqueSuffix" : {
+        "kind" : "uniqueSuffix"
+      }
+    },
+    "runIdTag" : {
+      "step" : "createCustomer",
+      "field" : "/userName",
+      "format" : "TDA-{runId}-",
+      "property" : "userName"
+    },
+    "outputs" : {
+      "userName" : {
+        "from" : "payload",
+        "step" : "createCustomer",
+        "pointer" : "/userName"
+      },
+      "email" : {
+        "from" : "payload",
+        "step" : "createCustomer",
+        "pointer" : "/email"
+      },
+      "role" : {
+        "from" : "value",
+        "name" : "role"
+      },
+      "preset" : {
+        "from" : "value",
+        "name" : "preset"
+      },
+      "store" : {
+        "from" : "value",
+        "name" : "store"
+      }
+    }
+  },
+  "teardown" : {
+    "notRemovable" : true,
+    "reason" : "User decision 2026-11-27 (BMP-90): created reps are kept, not deleted"
+  },
+  "specFingerprint" : "sha256:cc008b56ae81d29a370554d08d3ed7e3ddfa56a0ed697bcec3947efba3fc28b6",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T09:00:04Z",
+  "verifiedHash" : "sha256:a34b389affa88f235ca32708c56109d60cc9dc1b96529278a42f7c8550afa809"
+}

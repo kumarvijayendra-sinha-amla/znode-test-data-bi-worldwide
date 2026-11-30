@@ -1,0 +1,20 @@
+{
+  "schemaVersion" : 1,
+  "key" : "MEDIA_IMAGE_EXISTING",
+  "sql" : "SELECT TOP 10 m.MediaId AS mediaId, m.FileName AS fileName, MIN(pam.MediaPath) AS mediaPath FROM dbo.ZnodePimProduct op INNER JOIN dbo.ZnodePimAttributeValue av ON av.PimProductId = op.PimProductId INNER JOIN dbo.ZnodePimAttribute a ON a.PimAttributeId = av.PimAttributeId INNER JOIN dbo.ZnodePimProductAttributeMedia pam ON pam.PimAttributeValueId = av.PimAttributeValueId INNER JOIN dbo.ZnodeMedia m ON m.MediaId = pam.MediaId WHERE a.AttributeCode = @imageAttribute AND op.SKU <> @productSku AND CHARINDEX(@sep + LOWER(m.Type) + @sep, @sep + @imageTypes + @sep) > @zero AND NOT EXISTS (SELECT ownm.PimProductAttributeMediaId FROM dbo.ZnodePimProductAttributeMedia ownm INNER JOIN dbo.ZnodePimAttributeValue ownv ON ownv.PimAttributeValueId = ownm.PimAttributeValueId INNER JOIN dbo.ZnodePimProduct ownp ON ownp.PimProductId = ownv.PimProductId WHERE ownp.SKU = @productSku AND ownm.MediaId = m.MediaId) AND (@preferred IS NULL OR m.MediaId = @preferred) GROUP BY m.MediaId, m.FileName ORDER BY m.MediaId",
+  "params" : [ "imageAttribute", "productSku", "sep", "imageTypes", "zero", "preferred" ],
+  "constants" : {
+    "imageAttribute" : "ProductImage",
+    "sep" : ",",
+    "imageTypes" : ".jpg,.jpeg,.png,.gif,.webp",
+    "zero" : "0"
+  },
+  "outputs" : [ "mediaId", "fileName", "mediaPath" ],
+  "identity" : "mediaId",
+  "schemaFingerprint" : "sha256:4b63833ddd630613c840af268d7119ec2a68843c15632d9e83d08be902b8ab08",
+  "vocabularyFingerprint" : "sha256:b8b4cea0bc4bacb692c1bdbb5bd73d7c45aa3b71a40f513584810b7ee4014e96",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T08:29:45Z",
+  "verifiedHash" : "sha256:06b8191c7b4fe76d0eb433f89f3c7bfe87ad3f517fd9e141b1fdfe56af1826e1"
+}

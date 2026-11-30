@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entity": "biww_user",
+  "tables": [
+    "cso.TblCustom_UserManagement"
+  ],
+  "joins": [],
+  "properties": {
+    "biwwUserId": "cso.TblCustom_UserManagement.Id",
+    "userName": "cso.TblCustom_UserManagement.UserName",
+    "role": "cso.TblCustom_UserManagement.Role",
+    "preset": "cso.TblCustom_UserManagement.Preset",
+    "store": "cso.TblCustom_UserManagement.StoreCode",
+    "market": "cso.TblCustom_UserManagement.Market",
+    "asm": "cso.TblCustom_UserManagement.ASM",
+    "shipperId": "cso.TblCustom_UserManagement.ShipperID",
+    "programId": "cso.TblCustom_UserManagement.ProgramID",
+    "categories": "cso.TblCustom_UserManagement.Categories",
+    "createdDate": "cso.TblCustom_UserManagement.CreatedDate"
+  },
+  "scope": {
+    "store": "cso.TblCustom_UserManagement.StoreCode"
+  },
+  "maskedColumns": [
+    "cso.TblCustom_UserManagement.UserName",
+    "cso.TblCustom_UserManagement.FirstName",
+    "cso.TblCustom_UserManagement.LastName"
+  ],
+  "schemaFingerprint": "sha256:bdc033db4bcf15d46bee02024ad02e3bea22b272ae7dacf11a9d44acc63f6789",
+  "scannedAt": "2026-11-27T00:00:00Z",
+  "status": "active"
+}

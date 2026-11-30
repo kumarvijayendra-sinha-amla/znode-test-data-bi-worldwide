@@ -1,0 +1,21 @@
+{
+  "schemaVersion" : 1,
+  "key" : "ALLOTMENT_PRESET_FOR_PRODUCT",
+  "sql" : "SELECT TOP 10 pr.PresetName AS presetName, pp.SKU AS parentSku, COUNT(DISTINCT v.PimProductId) AS childSkuCount, (SELECT COUNT(DISTINCT av.PimProductId) FROM dbo.ZnodePimProductTypeAssociation ata INNER JOIN dbo.ZnodePimProduct av ON av.PimProductId = ata.PimProductId WHERE ata.PimParentProductId = pp.PimProductId AND av.IsActive = @isActive) AS activeVariantCount, MIN(dm.QuantityAllocated) AS minQuantityAllocated FROM dbo.ZnodePimProduct pp INNER JOIN dbo.ZnodePimProductTypeAssociation ta ON ta.PimParentProductId = pp.PimProductId INNER JOIN dbo.ZnodePimProduct v ON v.PimProductId = ta.PimProductId INNER JOIN cso.TblCustom_PresetDataMapper dm ON dm.ParentSKU = pp.SKU AND dm.ChildSKU = v.SKU INNER JOIN cso.TblCustom_Preset pr ON pr.PresetName = dm.PresetName WHERE pp.SKU = @productSku AND pp.ProductType = @productType AND v.IsActive = @isActive AND dm.QuantityAllocated > @zero AND (@preferred IS NULL OR pr.PresetName = @preferred) GROUP BY pr.PresetName, pp.SKU, pp.PimProductId HAVING COUNT(DISTINCT v.PimProductId) >= @minVariants AND (COUNT(DISTINCT v.PimProductId) = (SELECT COUNT(DISTINCT av.PimProductId) FROM dbo.ZnodePimProductTypeAssociation ata INNER JOIN dbo.ZnodePimProduct av ON av.PimProductId = ata.PimProductId WHERE ata.PimParentProductId = pp.PimProductId AND av.IsActive = @isActive) OR NOT (@fullCoverage IS NULL OR @fullCoverage <> @falseValue)) ORDER BY (SELECT COUNT(DISTINCT av.PimProductId) FROM dbo.ZnodePimProductTypeAssociation ata INNER JOIN dbo.ZnodePimProduct av ON av.PimProductId = ata.PimProductId WHERE ata.PimParentProductId = pp.PimProductId AND av.IsActive = @isActive) - COUNT(DISTINCT v.PimProductId), (SELECT COUNT(DISTINCT x.ChildSKU) FROM cso.TblCustom_PresetDataMapper x WHERE x.PresetName = pr.PresetName AND x.ParentSKU = pp.SKU) - COUNT(DISTINCT v.PimProductId), pr.PresetName",
+  "params" : [ "productSku", "productType", "isActive", "zero", "preferred", "minVariants", "fullCoverage", "falseValue" ],
+  "constants" : {
+    "productType" : "ConfigurableProduct",
+    "isActive" : "true",
+    "zero" : "0",
+    "minVariants" : "1",
+    "falseValue" : "false"
+  },
+  "outputs" : [ "presetName", "parentSku", "childSkuCount", "activeVariantCount", "minQuantityAllocated" ],
+  "identity" : "presetName",
+  "schemaFingerprint" : "sha256:613a527d5bafd29e375c5617b512c19992d789997a4f0233fb6de12fcdbce6f0",
+  "vocabularyFingerprint" : "sha256:191926b05f5060aad7de4a8a4e43da43e5e5e70cd986e4d55f95ddbe2e25551a",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T08:58:54Z",
+  "verifiedHash" : "sha256:64f33c001a13ced021bc2c38efad501b291521de7a0fdde27efdfa6de05fe11d"
+}

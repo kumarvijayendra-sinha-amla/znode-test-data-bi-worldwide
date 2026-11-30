@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "key": "MEDIA_IMAGE_EXISTING",
+  "entity": "product_images",
+  "type": "existing_image",
+  "constraints": {
+    "mediaType": "image",
+    "notOfProduct": "{productSku}"
+  },
+  "scope": {},
+  "usage": "read-only",
+  "description": "Existing image in the media library, used as another product's main image, to add as a gallery image of the product under test (the product's own images excluded).",
+  "declaredParams": {
+    "productSku": {
+      "type": "string",
+      "description": "SKU of the product the image will be added to; its own images are excluded"
+    }
+  },
+  "status": "active"
+}
