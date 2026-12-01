@@ -10,10 +10,10 @@ history (atstage, Znode suites) and does NOT describe BI Worldwide; keep it for 
 | Field | Value |
 | --- | --- |
 | Environment | `qa` = BI Worldwide bnjm-dv (`TDA_ENV_NAME=qa`; DB 172.21.44.4 over VPN; API gateway apigateways-bnjm-dv.znodecorp.com with a dedicated client; storefront webstore-bnjm-dv.znodecorp.com; store code BNJM = PortalId 10) |
-| Framework | Playwright fork `D:\Data Seed Playwright\znode-biww-playwright-automation-fork`, branch `dev_BMP90` (BMP-36 work on `dev_BMP36`); runs with `ENV=qa` (config/qa.json) |
-| Release | core and adapter 0.22.0 (plugin tda-agents 0.22.0) |
-| Last updated | 2026-11-30 |
-| Next step | BMP-90: commit both repositories on the user's word. Open qa issue for the QA owner: BNJM MyAllotments (1471) inactive with no value (SAN-024 fails until restored; user: "Ignore for now", 2026-11-30). tda changes needed: full-group store-attribute collection + untagged restore values, lease per product+attribute, DB lookup between steps (rep address) |
+| Framework | Playwright fork (local path differs per machine: `D:\znode-biww-playwright-automation-fork`, `D:\Data Seed Playwright\znode-biww-playwright-automation-fork`); one branch per story (`qa/<KEY>-<slug>` or `dev_<KEY>`, e.g. BMP-90 on `dev_BMP90`); runs with `ENV=qa` (config/qa.json) |
+| Release | core and adapter 0.22.0 (plugin tda-agents 0.22.0), from the BMP-90 merge; `dev` was on 0.21.0 |
+| Last updated | 2026-12-01 |
+| Next step | **BMP-90**: PRs open (data repo #7, framework #6). Open qa issue for the QA owner: BNJM MyAllotments (1471) inactive with no value (SAN-024 fails until restored; user: "Ignore for now", 2026-11-30). tda changes needed: full-group store-attribute collection + untagged restore values, lease per product+attribute, DB lookup between steps (rep address). **BMP-94** (Cart and Checkout page): live verify of the collections and the scripts (step 4) (see "2026-11-27: story BMP-94" below). **BMP-84**: commit both BMP-84 branches on the user's word; log defects (placeholder text, Account tab labels) on the user's word; fix the create-path Web Admin id gap; TC005 when a category Admin account exists |
 
 ### 2026-11-26: setup for new tests (/new-test)
 
@@ -83,13 +83,120 @@ history (atstage, Znode suites) and does NOT describe BI Worldwide; keep it for 
   page code and `auth/` device-cookie files (delete `auth/admin-qa.json`, it holds full sessions).
 - Generator follow-ups opened: PR #16 (scanner follows constants) and PR #15 (`sensitive` default); both set 0.19.1.
 
+### 2026-11-27: story BMP-84 (Web Storefront Header)
+
+- Branches: data repo `BMP-84` (from `dev`); fork `qa/BMP-84-storefront-header` (from `origin/master`). BMP-94 work was
+  committed to `qa/BMP-94-cart-checkout-delivery` first; BMP-84 carries its login fix and Bnjm page code unchanged.
+- `.env` here now holds the qa DB and API client (user created it 2026-11-27; never read by agents). `tda snapshot` taken.
+- Roles on qa: the config account (roshni.sen) is a Super Admin. Sales Rep / Market Coordinator via Web Admin Shop As
+  (`/admin/users/{userId}/shop-as`, "Open storefront"; `btnShopAsEnd` ends it). No rep passwords used (user decision).
+- BI Worldwide data model (cso schema): `TblCustom_UserManagement` (Role: Sales Rep, Market Coordinator, Admin,
+  Super Admin; Admin `Categories`), `TblCustom_Allocations` (SalesRepEmail, Parent/ChildSKU, Status Active,
+  QuantityRemaining), `ProductSearch` (search catalog; tile id = ParentZnodeProductId), `UserProductAccess` (only some
+  users; not the source of truth). Custom Table API key for allocations: `Allocations` (cso.ZnodeCustomTableDetail).
+- New (all pending_approval): entity map `bnjm_product_access`; keys `USER_BNJM_WITH_ACTIVE_ALLOCATION` (consumable:
+  candidates query + collection that creates a customer and inserts an Active allocation, undone at teardown),
+  `PRODUCT_BNJM_NOT_ALLOCATED_TO_USER`, `PRODUCT_BNJM_SEARCHABLE_SIZE`; spec subset `specs/znode-bnjm-allocation-api.json`
+  (one collection allows one spec file); 12 requirements under `repository/requirements/playwright/tests/webstore/
+  HeaderPage/BnjmHeaderTest/`. qa API writes (customer + allocation row) approved by the user 2026-11-27.
+- Fork: TDA adapter wired on this branch (testData/tdaSwap fixtures, TDA global setup appended to the fork's own when
+  TDA_HOME is set). Spec `tests/webstore/HeaderPage/BnjmHeaderTest.spec.ts`; page code `BnjmHeaderPage`.
+- Pre-approval run (no TDA_HOME): TC001, TC008, TC009, TC011, TC012 pass; TC005 skipped (@blocked, no category Admin
+  account + keys); TC003 and TC010 fail on label text (story "Search Products", "My Orders", "Help/Contact Us"; qa shows
+  "Search products", "My orders", "Help / Contact Us"; user chose exact story text). TC002/4/6/7 need approved data.
+  Live: a Sales Rep sees all 5 products although only one is allocated (BMP-490, TC004 runs and fails by user choice).
+- Pitfall: inside a test, `browser.newContext()` inherits the worker's signed-in storageState; pass an empty one for a
+  signed-out context. Super Admin sign-in lands on `/admin`, which may stay blank in a fresh context: open `/search`.
+- Leftovers seen on qa: 3 users `TDA-tda-playwright-1795756111059-*` (ids 423-425) from an earlier run, not torn down.
+- Web Admin user id (`/admin/users/{id}`, Shop As) = `cso.TblCustom_UserManagement.Id`, NOT `dbo.ZnodeUser.UserId` (ids
+  overlap by chance, e.g. 283 is a different person in each table). First TDA run picked ZnodeUser ids 305-330 ->
+  "Unknown user". Queries USER_BNJM_WITH_ACTIVE_ALLOCATION and PRODUCT_BNJM_NOT_ALLOCATED_TO_USER now use um.Id
+  (re-verified: reps 263, 272, 273...; coordinators 279, 288; Shop As loads) and are pending approval again.
+  Create-path gap: the collection's userId comes from CreateCustomerAccount (ZnodeUser id); no create call returns the
+  UserManagement id, so a created rep cannot be opened in Web Admin yet. Entity map property userId still says ZnodeUser.
+- Round 1 + round 2 approvals 2026-11-27 by gaurav-pistulkar-amla; the approve prompt needs y per item in PowerShell.
+- Reference run 2026-11-27 (`bin/tda run ... --serial`, normal mode): 8 passed (TC001, 002, 006, 007, 008, 009, 011,
+  012), 1 skipped (TC005 blocked), 3 failed on app issues: TC003 placeholder text, TC010 tab labels (story text vs qa),
+  TC004 BMP-490 (rep 263 finds Outwear/797 that is not allocated). Teardown: 0 created, 0 failed. Fallback mode not run
+  (no fallbackWorktree; new tests have no legacy data). Script lessons: wait for the storefront URL after Shop As (the
+  admin page has the same header); count absent tiles once after results load (retrying toHaveCount(0) false-passed).
+- TC005 built 2026-11-27: Admin categories = product attribute BenjaminMooreCategory (default values TEM 498, ADR 499,
+  Contractorworkwear 500); UserManagement.Categories holds the codes. Shop As is offered only for Sales Reps and Market
+  Coordinators (Web Admin row menu), so TC005 signs in as the Admin from env BNJM_ADMIN_USERNAME / BNJM_ADMIN_PASSWORD
+  and declares it (useExisting). New, pending: entity map bnjm_admin_category; keys USER_BNJM_ADMIN_WITH_CATEGORIES
+  (consumable, candidates + preferredOnly, no collection), PRODUCT_BNJM_IN/OUTSIDE_ADMIN_CATEGORIES; TC005 requirement
+  rewritten (pending). Category match is on codes; a value stored with spaces ("Contractor work wear") would not match.
+- Create path: no API step can return the Web Admin (UserManagement) id of a created customer (Custom Table reads are GET;
+  collection steps allow POST/PUT/PATCH; `fetch` runs before create; UserManagement is not a registered custom table).
+  Needs a generator feature (post-create DB lookup through an approved query). Not done.
+- Someone else's TDA run tda-playwright-1795759653848 (05:47Z) left ~78 TDA-* users (some Admin) on qa; not ours.
+- Merged origin/dev into BMP-84 2026-11-27 (0.21.0: no approval step; BMP-38, BMP-94). BMP-84 entries keep their
+  approved status (0.21.0 still accepts it). All 6 BMP-84 queries and the collection re-verified with a 0.21.0 build
+  (generator tag v0.21.0); spec rerun on the merged repo: same result (8 pass, TC003/004/010 app issues, TC005 fixme).
+- Overlap with BMP-38/BMP-94 (kept, not duplicates): USER_BNJM_WITH_ACTIVE_ALLOCATION finds an existing rep first, while
+  USER_STOREFRONT_WITH_ROLE + ALLOTMENT_OF_USER_FOR_VARIANT always create. When create.lookupsFromDb is released, move
+  the BMP-84 create path to those collections plus a lookup of the Web Admin id (closes the create-path gap), and
+  TC005 can create its own Admin with a category and password via USER_WEBSTORE_WITH_ROLE + ADMIN_CATEGORY_AVAILABLE.
+- dev holds BMP-38/BMP-94 collections using create.lookupsFromDb; that generator branch
+  (feat/collection-lookups-constant-sets) is not on the generator remote, so released 0.21.0 reports 73 validation
+  errors in those files (none in BMP-84 files). Owner: whoever holds that branch.
+- runs.workdir is a literal machine path (no ${VAR} expansion); kept dev's value. On this machine run with a local,
+  uncommitted workdir of D:/znode-biww-playwright-automation-fork.
+- TC005 switched off (test.fixme, user decision 2026-11-27): the Admin login tried was refused by TDA
+  (PREFERRED_NOT_QUALIFIED). Fork PR: MRRSoft/znode-biww-playwright-automation-fork#2.
+- Open: Admin (category) account for TC005 + keys for products in/outside an Admin's categories; whether the storefront
+  search filters on Allocations or UserProductAccess (decides if created allocations show up in search).
+### 2026-11-27: story BMP-94 (Web Storefront Cart and Checkout page, step 2 in progress)
+
+- Analysis: `work/stories/BMP-94/analysis.md` (git-ignored; decisions in sections 6, 8, findings in 9). Inputs in
+  `work/stories/BMP-94/input/` (story from Jira, 73 manual cases SAN-/EDG-/SCN- from `BMP-94_QA_report.xlsx`, FSD).
+- Decisions (user): users are created with a role as Web Admin > Users > Add New; tests sign in as the user's own Admin
+  and use **Shop As** on the created user (no password); Shop As cases and real orders are in scope (PeopleSoft
+  ignored); the heading test asserts "Place Your Order" and fails until BMP-500 is fixed; store-configuration cases
+  stay manual. Assumption: placed orders are left on qa (run ID tagged user deleted at teardown).
+- Core: the BIWW create returns only `true`, so core 0.21.0 adds `create.lookupsFromDb` (read the ID after the steps),
+  `create.constantSets` (values by param) and `query-verify --param name=env:VAR`. Built locally only; run tda with
+  `TDA_CLI_JAR=D:/IdeaFestNov/znode10-automation-testdata-generator/core/target/tda-cli.jar`. The pin (0.19.0) cannot
+  read these entries: CI validate will fail until 0.21.0 is released and pinned.
+- New entries (all pending_approval, none verified): vocabulary + collection USER_STOREFRONT_WITH_ROLE (roles SalesRep,
+  MarketCoordinator, Web Admin, Super Admin), ADDRESS_OF_USER (NJ default, CA set), ALLOTMENT_OF_USER_FOR_VARIANT
+  (Custom Table API, table key `Allocations`); read-only lookups USER_ID_BY_USERNAME, ALLOTMENT_ID_BY_EMAIL_AND_SKU;
+  entity map `allocation` (cso.TblCustom_Allocations, registry); `user_address` gains displayName/stateCode/countryCode
+  (back to pending); `config/api.yaml` entityTerms for address and allocation.
+- ALLOTMENT_OF_USER_FOR_VARIANT uses `runIdTag.inheritedFrom: ownerEmail` (core 0.21.0, approved by the user
+  2026-11-27): SalesRepEmail is the rep's tagged e-mail; the resolver refuses an untagged owner. `validate` passes.
+- Requirements: 15 entries in `repository/requirements/playwright/tests/webstore/CartCheckoutPage/CartCheckoutPageTest/`
+  (T1-T15, pending_approval; list in analysis section 10). Sign-in: own Admin account + Shop As (Shop As exists only for
+  Sales Reps and Market Coordinators; Logout ends the impersonation). T4 uses the own Admin account; Super Admin halves
+  held. T14/T15 use USER_STOREFRONT_WITH_ROLE_ORDERING (teardown notRemovable: a user with an order cannot be deleted).
+  Products: PRODUCT_CONFIGURABLE_SIZE_GRID (existing BNJM size-grid products, no price rule; VERIFIED with sample
+  params). Loqate ignored (not developed). Readiness: 30 PENDING_APPROVAL, 28 GAP (dependency on the created user).
+- Scripts (2026-11-27): fork branch `dev_BMP94`, `tests/webstore/CartCheckoutPage/CartCheckoutPageTest.spec.ts` (15
+  tests) + page code (PlaceYourOrderPage, SizeGridPage, BnjmHeaderPage, WebAdminUsersPage). Locators read on qa as the
+  own Admin; 21 TODO(BMP-94) spots need the first Shop As run. Not run yet (keys pending approval). Sources filled
+  (18 values: 5 expected-output, 13 config); check-hardcoded lists 6 tests only because nothing is approved.
+  qa findings: Header Cart opens a drawer (Checkout link opens the page; defect vs SAN-011 undecided), lowercase
+  section headings, a single size is removed by quantity 0.
+- First runs on qa (2026-11-27, local core 0.22.0 jar + adapter): the BIWW-only create (CreateSingleCustomerWithAdditionalField)
+  answers 200 but creates no user, so BMP-94 now uses USER_WEBSTORE_WITH_ROLE (BMP-38: CreateCustomerAccount, then BIWW
+  fields, then status; role Sales Rep / Market Coordinator + portalRole) and its kept copy USER_WEBSTORE_WITH_ROLE_KEPT
+  (all BMP-94 tests: test users are never deleted, user decision 2026-11-27; ADDRESS_OF_USER is kept with its user,
+  qa refuses to delete a default address); USER_STOREFRONT_WITH_ROLE(_ORDERING) removed. Allotment insert body is an array ([{...}]). Address teardown
+  is DELETE /WebStoreAccount/DeleteAddress/{id}/{owner} (DeleteCustomerAddress throws on qa; run 3 left addresses
+  215-222). Run 4: all 15 tests get their data; 2 passed, 13 failed on the Shop As banner and Questionnaire locators
+  (fixed) and a VPN drop; its teardown deleted 50 records, 6 default addresses (223-230) stayed.
+- Open: `ADMIN_USERNAME` missing in .env (verify
+  USER_ID_BY_USERNAME); where BNJM's default shipping method is stored (P4); Loqate check of the two addresses;
+  `cso.*.*email*` for config/column-mask.yaml; whether the BIWW create ties the role to portal 10; requirements not
+  written yet, so no collection can be verified.
+
 ## Current status
 
 | Field | Value |
 | --- | --- |
 | Current phase | Phase 6 (Rollout) in progress: plan approved 2026-10-27 |
-| Last updated | 2026-10-29 |
-| Next step | Shopping-cart stage 2 (see "2026-10-29: Shopping-cart stage 2" below, "Resume here"). Done 2026-10-29: core 0.10.1 released and pinned, category ids fixed, new queries, 6 coupon collections approved and verified; data repo PRs #1 and #2 merged, main 9fdc84c, CI green. Everything is approved except PROMOTION_AMOUNT_OFF_PRODUCT and SHIPPING_FLAT_RATE_ON_STORE: user decided to KEEP THEM PENDING until atstage has the data (no automatic $15 product promotion for guests; FLAT shipping not set up for CA, US fails too). Do not approve them before they verify (approved needs lastValidated; CI fails). Their specs (amount-off-product promotion, 3 estimate-shipping) are not migrated. Next: migrate the 15 spec files (step 5) and run normal + fallback on atstage; first live coupon create (ProfileIds [0] untried). Rollout plan and MRRSoft move plan written (links in the decisions log); move waits for an MRRSoft admin |
+| Last updated | 2026-11-27 |
+| Next step | BI Worldwide /new-test BMP-38 (2026-11-27) - START WITH docs/handoff-BMP-38.md section "Resume here (2026-11-27)", subsection "Update 2026-11-27 afternoon" (full run 46/6/7, all 6 failures explained or fixed; TC-74 = same-day Created Date sort defect, known failure; code PR MRRSoft/znode10-automation-testdata-generator#19 open for 0.21.1). State on qa: 51 of 59 pass, 1 fails (TC-74), 7 skip (counted over several partial runs; no full run since the last fixes) (store BNJM, sign-in as qa user 102 from the fork tests/.env). Tool: release 0.21.0 removed the approval step (pending_approval entries are used), but lacks the env-account commits, so runs use the LOCAL build D:/ideafest/tda-0.21-env (branch local/0.21-env, not pushed): TDA_CLI_JAR=D:/ideafest/tda-0.21-env/core/target/tda-cli.jar, JAVA_HOME=JDK 17. Open: (1) TC-74 likely app defect (Oldest first = Newest first with a search) - confirm and log in Jira; (2) BIWW row teardown does not delete (orphan rows on qa) - ask the qa API owner for the right delete call, ops cleanup; (3) TC-130 must run alone (count read at prewarm); (4) TC-93/110 API rejects special-character/HTML names; TC-84 no empty market; 4 fixme tests need other sign-ins; (5) full-suite rerun after the latest fixes; (6) commit data repo + fork, PR the code-repo commits (ef15bda, 30b45da on top of 0.21.0). Nothing committed. Earlier (generic Znode repo): Shopping-cart stage 2 (see "2026-10-29: Shopping-cart stage 2" below, "Resume here"). Done 2026-10-29: core 0.10.1 released and pinned, category ids fixed, new queries, 6 coupon collections approved and verified; data repo PRs #1 and #2 merged, main 9fdc84c, CI green. Everything is approved except PROMOTION_AMOUNT_OFF_PRODUCT and SHIPPING_FLAT_RATE_ON_STORE: user decided to KEEP THEM PENDING until atstage has the data (no automatic $15 product promotion for guests; FLAT shipping not set up for CA, US fails too). Do not approve them before they verify (approved needs lastValidated; CI fails). Their specs (amount-off-product promotion, 3 estimate-shipping) are not migrated. Next: migrate the 15 spec files (step 5) and run normal + fallback on atstage; first live coupon create (ProfileIds [0] untried). Rollout plan and MRRSoft move plan written (links in the decisions log); move waits for an MRRSoft admin |
 
 ## Project summary
 
@@ -149,6 +256,7 @@ Agentic system that removes hardcoded and manually created prerequisite test dat
 | 2026-10-29 | Rollout to other Znode-based projects: wave 1 (one assisted project) copies this data repo as its starting point; a shared, versioned Znode baseline (keys, maps, queries that project repos extend) is built before wave 2. Plan: https://claude.ai/artifact/ExvftnXUXCzTWzVACUrskq (private). Open decisions: wave-1 project/module, dedicated API client process | User decision (option A first, B before wave 2) |
 | 2026-10-29 | Packages, plugin marketplace and both repos (code, data) move to the MRRSoft GitHub org (Team plan; the framework repos already live there). npm scope must match the owner, so the adapter becomes @mrrsoft/tda-playwright-adapter in a new release (breaking: imports in the Playwright framework change). User is an MRRSoft member, not admin: an org admin does the transfer and package access. Move plan written (not started; user will do it later): https://claude.ai/artifact/VHYUGpW2sNFT8ft6CRfsEa (private) - admin setup, code repo 0.11.0, data repo, framework branches, retire personal packages | User decision |
 | 2026-10-19 | Secret scanning is a core JUnit test (`SecretScanTest`) with patterns in a fixture file, instead of gitleaks | gitleaks is not installed and the folder is not a git repo yet |
+| 2026-11-27 | tda pin 0.19.0 -> 0.21.0 (tda-agents plugin, pom.xml tda.version, package.json adapter). 0.21.0 removes the human approval step: agents write `status: active`, resolver uses every entry not `stale`/`rejected`; verify still run after each change. CLAUDE.md updated | User chose to align all three on 0.21.0 (project owner's decision upstream, security doc section 7) |
 
 ## Assumptions (confirm or correct)
 
@@ -894,3 +1002,22 @@ Add one entry per session, newest first.
   - Runs on atstage: baseline origin/dev (no agents) all pass incl. framework reruns except ShippingCostTest#shippingCostVerifyPaidShippingCost (total calculation mismatch) -> config/known-failures.yaml. TDA normal run 1 (tda-selenium-1793856369691): 27/32 (paid shipping + 3 image checks + cart line items: fixed as above); normal run 2 (-1793857151616): fixes pass, 3 failures from the framework's btnCartNotificationClose popup flake (shipping navigation; configurable personalize, which left its product in the cart so the checkbox test read the wrong line) - all passed in run 1; fallback (-1793857670661): 31/32, only paid shipping (fallback used other simple products PriceList_01/Product2504/R_Z001 and RegUICustomProduct; bundle/configurable queries return the sheet products first). Teardown: nothing created or deleted. check-hardcoded clean except the new locator constant -> 3 entries back to pending for re-approval (2026-11-05).
   - 2026-11-05 user re-approved the 3 entries: validate valid, check-hardcoded "no hardcoded test data", readiness 13/13 READY.
   - Next: commit both repos; PRs (data repo into main; Selenium branch: user decides PR into dev or keep open); then quickOrder.
+- 2026-11-26 BI WORLDWIDE: /new-test BMP-38 (Web Admins can search, filter, sort the user list). Project = BI Worldwide (story, SRS and the "Benjamin Moore" FSD are one project; user). Environment qa only (fork config/qa.json, webstore-bnjm-dv.znodecorp.com, ENV=qa), store BNJM (portal 10). Okta ignored for now (user); storefront has its own sign-in at /user/login.
+  - Set up: newTests block filled in config/agents.yaml (formatting and linking = ASSUMPTION); config/scanners.yaml keysRequired.playwright tests/** with 9 legacy specs; tda pin 0.16.0 -> 0.19.0 (pom.xml, package.json; /new-test needs 0.19.0). Fork znode-biww-playwright-automation-fork (branch dev_bmp38, uncommitted): adapter 0.19.0, .npmrc, global setup/teardown only when TDA_HOME is set, testData + tdaSwap fixtures; new SignInPageObjects.ts / SignInPage.ts (txtEmail, txtPassword, btnSignIn); existing LoginPageObjects does not match this storefront ("SIGN IN"). Fork type-check: npx tsc --noEmit --ignoreDeprecations 5.0 (tsconfig "6.0" rejected by bundled TS 5.6); baseline 1 error in utils/sendExecutionEmail.ts.
+  - Story inputs: work/stories/BMP-38/ (story.md from Jira, srs.txt, fsd.txt, aio-cases.tsv, analysis.md). 69 of 79 AIO cases in scope; 59 requirements (migrate) in repository/requirements/playwright/tests/webstore/UserManagementPage/UserListSearchFilterSortTest/ - all APPROVED (re-approved after portalRole was added).
+  - New keys: USER_WEBSTORE_WITH_ROLE (consumable; collection over 3 specs: Web V1 create/delete + role GET, Custom API BIWW call, Custom Table API row delete) APPROVED; MARKET_AVAILABLE, ADMIN_CATEGORY_AVAILABLE (attributeCode BenjaminMooreCategory) APPROVED; USER_COUNT_OF_STORE pending (TC-130 data gap blocks verify); MARKET_WITHOUT_USERS pending (data gap, TC-84). Entity maps user_management, user_global_attributes, market, asm, pim_attribute_options, custom_table APPROVED; user_access pending (diagnostic). ASM_AVAILABLE not built (ASM masked; decision open).
+  - Tool changes, PR MRRSoft/znode10-automation-testdata-generator#17 (branch feat/multi-spec-collections, 0.20.0, open, not merged/tagged): spec.additional (several exported specs per collection), spec names with spaces; teardown skips an undo that repeats a delete already made (IDs compared as text); GET steps for APIs that write through a GET. 490 core tests pass. Until 0.20.0 is released this repo and the fork run with TDA_CLI_JAR=D:/ideafest/znode10-automation-testdata-generator/core/target/tda-cli.jar and JAVA_HOME=C:/tools/jdk-17.0.21.1+2 (default JAVA_HOME is JDK 11).
+  - Access: .env has the qa API settings incl. a dedicated client (docs/ops/create-tda-api-client.sql run on BNJM qa) and TDA_API_CLIENT_DEDICATED=true. Gateway token works; creates and teardowns work (deleted 2, failed 0).
+  - Findings on qa: /User/DeleteUserAccount does NOT remove the cso.TblCustom_UserManagement row (now removed by the Custom Table API undo); orphan rows 289, 290, 291 need manual cleanup. qa has 39-50 active BNJM users (TC-130 needs 51; user will add users). No market without users (TC-84 blocked).
+  - BLOCKER (resume here): a created Admin signs in but gets "You do not have access to this site". Only difference from working admin 110: its "Web Admin" AspNetUserRoles row has PortalId NULL (110: 10). Neither RoleName on CreateCustomerAccount nor GET /Customer/AssociateRolesByPortalId/{role}/{aspNetUserId}/10 sets the PortalId. Ask the qa API owner which call the storefront's Add User uses to scope a Commerce Portal role to the portal. Then: rerun TC-63 (test author), find the User Management locators, write the 59 tests, scan, fill sources, check-hardcoded, run normal + fallback.
+  - Review items for the user: config/api.yaml entityTerms additions by the builders; cso.* column masks proposed (column-mask.yaml); ShipperID left readable; fork config/*.json holds plaintext credentials; USER_WEBSTORE_WITH_ROLE portalRole description outdated and param optional though the role step needs it.
+- 2026-11-26 (later) BMP-38 continued: created users get the portal role via cpRoles on the BIWW call, but the storefront still refuses created users; switched sign-in to a declared existing Admin from the fork's .env (key USER_WEBSTORE_EXISTING_WITH_ROLE, approved). Tool: env sources (scanner kind env) and readiness for declared accounts (commits ef15bda, 30b45da, not yet in master). All 59 requirements + keys approved; readiness 198/199; check-hardcoded clean. Runs blocked: the accounts put in tests/.env so far do not qualify. Full state and resume steps: docs/handoff-BMP-38.md.
+- 2026-11-26 (evening) BMP-38: user chose qa user 102 as the only sign-in account (tests/.env). 102 signs in to the BNJM storefront (/admin, /admin/users checked in the browser pane) though the diagnostic shows ZnodeUser inactive, no BNJM ZnodeUserPortal row, roles Admin + Super Admin @portal NULL; TC-63 skipped PREFERRED_NOT_QUALIFIED twice. User decision: widen USER_WEBSTORE_EXISTING_WITH_ROLE. Query now qualifies (a) portalRole on the store's portal + active user linked to the store (unchanged rule) OR (b) Admin/Super Admin on all stores (PortalId NULL, constants allStoresAdminRole/allStoresSuperAdminRole), any ZnodeUser status or store link; lock check is now LockoutEnd NULL or past (@now). Vocabulary constraints isActive/userIsActive/role dropped. query-verify VERIFIED on qa (10 rows = TOP 10). Query + vocabulary back to pending_approval; the 55 requirements are unchanged and stay approved. Readiness 143 READY / 55 PENDING_APPROVAL / 1 GAP. Next: user approves the two entries (bin\tda.cmd approve), then rerun TC-63 and the other 54. Note: tests now sign in as a Super Admin, not a Web Admin.
+- 2026-11-26 User approved vocabulary + query (rounds 1, 2). TC-63 PASSED as user 102 (run tda-playwright-1795702240022, 54.9 s, teardown deleted 0 failed 0). Next: full spec run (--workers=1).
+- 2026-11-26 Full run of the other 58 (tda-playwright-1795702314760, 39.5 min, workers 1): 26 passed, 25 failed, 7 skipped; teardown deleted 163, failed 0. Skips: fixme TC-76/77/106/125; TC-84 NO_APPROVED_SOURCE (MARKET_WITHOUT_USERS); TC-93 CREATE_FAILED (createUser HTTP 400, special-character name) and TC-110 CREATE_FAILED (setBiwwFields HTTP 500, HTML name). Failure causes (test-side, app checked manually in the pane: count updates, "0 Users" for no match): (1) grid is paged 20 per page (btnAdminPrevPage/NextPage/PageN/PageSize, spnAdminPageRange); prewarm creates ~80 users for all tests before any test, so a test's own user is not on page 1 -> "rep should be listed" / "rep is listed -1" (TC-59, 61, 64, 66, 67, 68, 74, 75, 117, 127, 128, 131, 134, 102); (2) waitForList (networkidle + 300 ms) returns before the list refreshes, so totalCount reads the stale 150 (TC-86, 98, 109, 130) and countRowsAcrossPages stops early (TC-78: 40 vs 150); (3) TC-92 createdDate parsed as 0001-01-01 (date format); (4) click timeouts TC-80, 87, 114, 132 (Deactivate dialog), TC-116 tap ended. Fix plan proposed, not started.
+- 2026-11-27 Fork fixes made (uncommitted): page_actions UserManagementPage.ts - refreshList waits for GET /api/admin/users and for the summary/rows to match data.totalResults / data.rows; verifyListed/verifyNotListed/verifyRowCells/toggleStatus page through (showUser); verifyAbove reads all pages at page size 100; countRowsAcrossPages from page 1; rows read in one pass (evaluateAll); clearFilters skips a disabled button; Deactivate/Activate waits for dialog "Deactivate user" and clicks Confirm. Page objects: btnPrevPage, btnPage(n), dlgStatusConfirm, btnStatusConfirm. Spec: TC-127 opens rep's page before column checks; spec timeout 180 s. tsc baseline, check-hardcoded clean. Still data-side: TC-92 createdDate (collection output /User/CreatedDate is 0001-01-01; collection change needs approval); TC-130 USER_COUNT_OF_STORE counted 160 vs grid 150. Rerun of the 25 (tda-playwright-1795754084029) did not start: qa DB 172.21.44.4:1433 unreachable (VPN); nothing created.
+- 2026-11-27 Rerun of the 25 (tda-playwright-1795754651596, VPN on): 15 passed, 10 failed, teardown deleted 82 failed 0. Then fixed: status button reads "Reactivate" (not "Activate") -> TC-114, 132 PASS (run 1795756111059, deleted 6 failed 0); phone Filters is a bottom sheet over a backdrop covering the toolbar/paging -> closeFilters (Escape, Filters button, tap backdrop) before search/sort/paging -> TC-116 PASS. check-hardcoded clean. Overall now: 52 of 59 pass-or-expected (TC-63 + 26 first run + 15 + 3); still failing, all DATA-SIDE: (a) TC-61, 67, 127: repInactive (created inactive by USER_WEBSTORE_WITH_ROLE) shows Active in the grid - the grid Status is not the field the collection sets; (b) TC-98, 130: USER_COUNT_OF_STORE counts differ from the grid (205 vs 110; 160 vs 150) - query counts users the grid does not list; (c) TC-74, 92: createdDate output is /User/CreatedDate of the create response = 0001-01-01. Skips: fixme 76/77/106/125, TC-84 (no empty market), TC-93/110 CREATE_FAILED (API rejects special-char / HTML names). The closeFilters change was not re-run on the 34 tests that passed earlier.
+- 2026-11-27 Data-side fixes (user go-ahead; all back to pending_approval, verified): FINDINGS - grid Deactivate sends PUT /api/admin/users/{id}/status {"status":"Terminated"|"Active"} (storefront BFF); grid Status is NOT ZnodeUser.IsActive (qa users 259, 266 IsActive=false show Active) - taken as the account lock (no locked BNJM user exists to prove which lock column); the grid lists BIWW rows whose Znode user exists (count 69 = grid; old query counted 211 incl. orphan rows). CHANGES - USER_WEBSTORE_WITH_ROLE collection: new step setStatus PUT /v2/users/{userId}/account-status {"Enabled":"{isActive:true}"} (Engine V2 spec added to spec.additional; V2 preferred per apiChoices; runs for every user), generated createdAt (dateTime, run clock) -> output createdDate (the create response's /User/CreatedDate was 0001-01-01); collection-verify VERIFIED. USER_COUNT_OF_STORE query: INNER joins to AspNetZnodeUser/AspNetUsers/ZnodeUser; isActive = not locked (AspNetUsers.LockoutEnd or ZnodeUserStatus.LockoutEnd for the portal > @now); countScope drops the status part; restamped (6 tables incl. ZnodeUserStatus, not in the user_management map); query-verify VERIFIED. Vocabulary USER_COUNT_OF_STORE: constraint userIsActive -> isActive (lock-based), description. UNPROVEN until a run: that the qa gateway serves /v2 and that account-status Enabled=false shows Terminated in the grid. Readiness 109 READY / 89 PENDING_APPROVAL / 1 GAP. Next: user approves (rounds 1+2), then rerun TC-61, 67, 127, 98, 130, 74, 92 (and a full run).
+- 2026-11-27 Tool release 0.21.0 (MRRSoft PR #18, tag v0.21.0) REMOVES the approval step: pending_approval/approved/active are all usable; `tda approve` is gone. It does NOT contain ef15bda/30b45da (env declared accounts) - built locally instead: worktree D:/ideafest/tda-0.21-env, branch local/0.21-env = origin/master + cherry-picks 34ecaa6, 9910428 + ReadinessTest expects READY (not committed); mvn install green; use TDA_CLI_JAR=D:/ideafest/tda-0.21-env/core/target/tda-cli.jar. The user's PowerShell ran the released 0.19.0 jar from .tda (no approve; 63 validate errors). The 0.19.0 adapter in the fork filters on requirement approval only (requirements are approved) so it works.
+- 2026-11-27 Rerun of the 7 on the local 0.21+env build (tda-playwright-1795757993147): TC-98, 61, 67, 127, 92 PASS (V2 account-status works: repInactive shows Deactivated); TC-130 failed in the group (72 vs 79: the count is read at prewarm before later tests' users exist) but PASSES alone; TC-74 FAILS: the storefront returns the identical response for sortOrder=asc and desc when a search is applied (trace: same body sha for asc/desc; BIWW CreatedDate values differ by seconds) - likely APP DEFECT, to confirm and report. allListedEmails no longer changes the page size (TC-64, 128 pass).
+- 2026-11-27 FINDING (qa hygiene, pre-existing): the BIWW row undo DELETE /v1/custom-table-data/UserManagement/UserName/{user}/bulk returns success but does NOT delete the row - reproduced with a manual prewarm/teardown (run tda-playwright-1795758873475: deleted 2, failed 0, row 450 still there); rows from 2026-11-26 and the morning runs (ids 360..450) still exist. BNJM has 232 BIWW rows vs 69 listed (orphans; the grid and the fixed count query ignore them). Needs: the correct Custom Table API delete call (ask the qa API owner), then a cleanup of the orphan rows (ops; we have no DB write rights).
