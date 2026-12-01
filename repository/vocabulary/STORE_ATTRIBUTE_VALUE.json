@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "key": "STORE_ATTRIBUTE_VALUE",
+  "entity": "store_attribute_values",
+  "type": "store_attribute_value",
+  "constraints": {
+    "attributeCode": "{attributeCode}"
+  },
+  "scope": {
+    "store": "{store}"
+  },
+  "usage": "read-only",
+  "description": "Current value of one store-level global attribute (Additional Store Attributes) of the store, e.g. the PDP allotments heading; empty string when the store has no value for it.",
+  "declaredParams": {
+    "store": {
+      "type": "string",
+      "description": "Store code (ZnodePortal.StoreCode)"
+    },
+    "attributeCode": {
+      "type": "string",
+      "description": "Global attribute code of entity Store, e.g. MyAllotments"
+    }
+  },
+  "status": "active"
+}

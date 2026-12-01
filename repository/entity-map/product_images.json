@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "entity": "product_images",
+  "tables": [
+    "dbo.ZnodePimProduct",
+    "dbo.ZnodePimAttributeValue",
+    "dbo.ZnodePimAttribute",
+    "dbo.ZnodePimProductAttributeMedia",
+    "dbo.ZnodeMedia"
+  ],
+  "joins": [
+    { "from": "dbo.ZnodePimProduct.PimProductId", "to": "dbo.ZnodePimAttributeValue.PimProductId", "kind": "inner" },
+    { "from": "dbo.ZnodePimAttributeValue.PimAttributeId", "to": "dbo.ZnodePimAttribute.PimAttributeId", "kind": "inner" },
+    { "from": "dbo.ZnodePimAttributeValue.PimAttributeValueId", "to": "dbo.ZnodePimProductAttributeMedia.PimAttributeValueId", "kind": "inner" },
+    { "from": "dbo.ZnodePimProductAttributeMedia.MediaId", "to": "dbo.ZnodeMedia.MediaId", "kind": "left" }
+  ],
+  "properties": {
+    "sku": "dbo.ZnodePimProduct.SKU",
+    "productId": "dbo.ZnodePimProduct.PimProductId",
+    "type": "dbo.ZnodePimProduct.ProductType",
+    "attributeCode": "dbo.ZnodePimAttribute.AttributeCode",
+    "mediaId": "dbo.ZnodePimProductAttributeMedia.MediaId",
+    "mediaPath": "dbo.ZnodePimProductAttributeMedia.MediaPath",
+    "localeId": "dbo.ZnodePimProductAttributeMedia.LocaleId",
+    "fileName": "dbo.ZnodeMedia.FileName",
+    "mediaType": "dbo.ZnodeMedia.Type"
+  },
+  "maskedColumns": [],
+  "schemaFingerprint": "sha256:4b63833ddd630613c840af268d7119ec2a68843c15632d9e83d08be902b8ab08",
+  "scannedAt": "2026-11-27T00:00:00Z",
+  "status": "active"
+}

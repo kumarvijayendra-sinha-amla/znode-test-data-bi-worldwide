@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "entity": "pim_attribute_family",
+  "tables": [
+    "dbo.ZnodePimAttribute",
+    "dbo.ZnodeAttributeType",
+    "dbo.ZnodePimAttributeLocale",
+    "dbo.ZnodePimFamilyGroupMapper",
+    "dbo.ZnodePimAttributeFamily",
+    "dbo.ZnodePimFamilyLocale",
+    "dbo.ZnodePimAttributeGroup",
+    "dbo.ZnodePimAttributeGroupLocale"
+  ],
+  "joins": [
+    { "from": "dbo.ZnodePimAttribute.AttributeTypeId", "to": "dbo.ZnodeAttributeType.AttributeTypeId", "kind": "inner" },
+    { "from": "dbo.ZnodePimAttribute.PimAttributeId", "to": "dbo.ZnodePimAttributeLocale.PimAttributeId", "kind": "left" },
+    { "from": "dbo.ZnodePimAttribute.PimAttributeId", "to": "dbo.ZnodePimFamilyGroupMapper.PimAttributeId", "kind": "inner" },
+    { "from": "dbo.ZnodePimFamilyGroupMapper.PimAttributeFamilyId", "to": "dbo.ZnodePimAttributeFamily.PimAttributeFamilyId", "kind": "inner" },
+    { "from": "dbo.ZnodePimAttributeFamily.PimAttributeFamilyId", "to": "dbo.ZnodePimFamilyLocale.PimAttributeFamilyId", "kind": "left" },
+    { "from": "dbo.ZnodePimFamilyGroupMapper.PimAttributeGroupId", "to": "dbo.ZnodePimAttributeGroup.PimAttributeGroupId", "kind": "inner" },
+    { "from": "dbo.ZnodePimAttributeGroup.PimAttributeGroupId", "to": "dbo.ZnodePimAttributeGroupLocale.PimAttributeGroupId", "kind": "left" }
+  ],
+  "properties": {
+    "attributeId": "dbo.ZnodePimAttribute.PimAttributeId",
+    "attributeCode": "dbo.ZnodePimAttribute.AttributeCode",
+    "attributeType": "dbo.ZnodeAttributeType.AttributeTypeName",
+    "attributeLabel": "dbo.ZnodePimAttributeLocale.AttributeName",
+    "isCategoryAttribute": "dbo.ZnodePimAttribute.IsCategory",
+    "familyCode": "dbo.ZnodePimAttributeFamily.FamilyCode",
+    "familyName": "dbo.ZnodePimFamilyLocale.AttributeFamilyName",
+    "isCategoryFamily": "dbo.ZnodePimAttributeFamily.IsCategory",
+    "groupCode": "dbo.ZnodePimAttributeGroup.GroupCode",
+    "groupName": "dbo.ZnodePimAttributeGroupLocale.AttributeGroupName",
+    "familyCount": "COUNT(DISTINCT dbo.ZnodePimAttributeFamily.PimAttributeFamilyId)"
+  },
+  "maskedColumns": [],
+  "schemaFingerprint": "sha256:42e1dcba2805337f0ce1b2aaf4d56be21bebbee2af045449655d6ecbbd059727",
+  "scannedAt": "2026-11-27T00:00:00Z",
+  "status": "active"
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "key": "PIM_ATTRIBUTE_IN_FAMILY",
+  "entity": "product_attributes",
+  "type": "attribute_definition",
+  "constraints": {
+    "attributeCode": "{attributeCode}",
+    "attributeType": "{attributeType}",
+    "inProductFamily": "true"
+  },
+  "scope": {},
+  "usage": "read-only",
+  "description": "Definition of a PIM product attribute that belongs to a product attribute family (group): code, label, type, family and group names. Used to check a new attribute such as Prop 65 is set up.",
+  "declaredParams": {
+    "attributeCode": {
+      "type": "string",
+      "description": "PIM attribute code, e.g. Prop65"
+    },
+    "attributeType": {
+      "type": "string",
+      "description": "Attribute type name as stored, e.g. Text Area"
+    }
+  },
+  "status": "active"
+}

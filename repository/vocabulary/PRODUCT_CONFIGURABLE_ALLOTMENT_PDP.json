@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+  "entity": "product",
+  "type": "configurable_allotment_pdp",
+  "constraints": {
+    "type": "configurable",
+    "isActive": "true",
+    "publishState": "production",
+    "activeVariantCount": ">= {minVariants}",
+    "additionalImageCount": ">= {minAdditionalImages}",
+    "customFieldCount": ">= {minCustomFields}",
+    "hasProp65": "{hasProp65}",
+    "distinctDisplayOrder": "{distinctDisplayOrder}",
+    "hasPrice": "{hasPrice}",
+    "productSku": "{productSku}",
+    "additionalImageCountMax": "<= {maxAdditionalImages}",
+    "notProductSku": "!= {excludeSku}",
+    "variantStock": ">= {minVariantStock}"
+  },
+  "scope": {
+    "store": "{store}"
+  },
+  "usage": "read-only",
+  "description": "Published active configurable product of the store's catalog for the BI WORLDWIDE allotment PDP: name, parent SKU, storefront product id, variants in display order, images, Prop 65, custom fields, Shipping Information, Long Description.",
+  "declaredParams": {
+    "store": {
+      "type": "string",
+      "description": "Store code (ZnodePortal.StoreCode)"
+    },
+    "minVariants": {
+      "type": "integer",
+      "description": "Optional: at least this many active variants; left out = 1",
+      "optional": true
+    },
+    "minAdditionalImages": {
+      "type": "integer",
+      "description": "Optional: at least this many gallery (additional) images; left out = any",
+      "optional": true
+    },
+    "minCustomFields": {
+      "type": "integer",
+      "description": "Optional: at least this many product custom fields; left out = any",
+      "optional": true
+    },
+    "hasProp65": {
+      "type": "boolean",
+      "description": "Optional: true = Prop65 has a non-empty value, false = empty or absent; left out = any",
+      "optional": true
+    },
+    "distinctDisplayOrder": {
+      "type": "boolean",
+      "description": "Optional: true = the variants' associated-product display orders all differ; left out = any",
+      "optional": true
+    },
+    "hasPrice": {
+      "type": "boolean",
+      "description": "Optional: true = at least one variant has a price above 0 on a price list of the store; left out = any",
+      "optional": true
+    },
+    "productSku": {
+      "type": "string",
+      "description": "Optional: this parent SKU only (chosen by an earlier need of the same test); left out = any",
+      "optional": true
+    },
+    "maxAdditionalImages": {
+      "type": "integer",
+      "description": "Optional: at most this many gallery images (0 = main image only); left out = any",
+      "optional": true
+    },
+    "excludeSku": {
+      "type": "string",
+      "description": "Optional: any product but this parent SKU (a second product in the same test); left out = any",
+      "optional": true
+    },
+    "minVariantStock": {
+      "type": "integer",
+      "description": "Optional: at least one variant has this much inventory on the store warehouse; left out = any",
+      "optional": true
+    }
+  },
+  "status": "active"
+}

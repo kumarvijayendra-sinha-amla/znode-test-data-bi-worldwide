@@ -1,0 +1,18 @@
+{
+  "schemaVersion" : 1,
+  "key" : "PIM_ATTRIBUTE_IN_FAMILY",
+  "sql" : "SELECT TOP 10 a.AttributeCode AS attributeCode, a.PimAttributeId AS pimAttributeId, t.AttributeTypeName AS attributeType, al.AttributeName AS attributeLabel, fam.FamilyCode AS familyCode, fam.GroupCode AS groupCode, (SELECT COUNT(DISTINCT cm.PimAttributeFamilyId) FROM dbo.ZnodePimFamilyGroupMapper cm INNER JOIN dbo.ZnodePimAttributeFamily cf ON cf.PimAttributeFamilyId = cm.PimAttributeFamilyId WHERE cm.PimAttributeId = a.PimAttributeId AND cf.IsCategory = @categoryFlag) AS familyCount FROM dbo.ZnodePimAttribute a INNER JOIN dbo.ZnodeAttributeType t ON t.AttributeTypeId = a.AttributeTypeId LEFT JOIN dbo.ZnodePimAttributeLocale al ON al.PimAttributeId = a.PimAttributeId AND al.LocaleId = (SELECT TOP 1 l.LocaleId FROM dbo.ZnodeLocale l WHERE l.IsDefault = @defaultLocale ORDER BY l.LocaleId) CROSS APPLY (SELECT TOP 1 f.FamilyCode, g.GroupCode FROM dbo.ZnodePimFamilyGroupMapper fm INNER JOIN dbo.ZnodePimAttributeFamily f ON f.PimAttributeFamilyId = fm.PimAttributeFamilyId INNER JOIN dbo.ZnodePimAttributeGroup g ON g.PimAttributeGroupId = fm.PimAttributeGroupId WHERE fm.PimAttributeId = a.PimAttributeId AND f.IsCategory = @categoryFlag ORDER BY f.IsDefaultFamily DESC, f.PimAttributeFamilyId) fam WHERE a.AttributeCode = @attributeCode AND t.AttributeTypeName = @attributeType AND a.IsCategory = @categoryFlag AND (@preferred IS NULL OR a.AttributeCode = @preferred) ORDER BY a.PimAttributeId",
+  "params" : [ "categoryFlag", "defaultLocale", "attributeCode", "attributeType", "preferred" ],
+  "constants" : {
+    "categoryFlag" : "0",
+    "defaultLocale" : "1"
+  },
+  "outputs" : [ "attributeCode", "pimAttributeId", "attributeType", "attributeLabel", "familyCode", "groupCode", "familyCount" ],
+  "identity" : "attributeCode",
+  "schemaFingerprint" : "sha256:f302dcb82cf0a4922bb7557b520010999f6ef31cc0236ac6fbb8a2210632c790",
+  "vocabularyFingerprint" : "sha256:a64dd7a6fae826c161eefb78237e44e23c30ec55275ae9874aa15dc329e593ca",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T08:59:24Z",
+  "verifiedHash" : "sha256:29897701e0d2922ed2e7dd1c70d8e711e30b6e0e6e48c0617ff1e708f5fe772c"
+}

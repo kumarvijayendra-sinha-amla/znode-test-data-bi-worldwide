@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts > EDG-004: Verify each variant is listed once with its remaining allotment",
+  "scenario": {
+    "summary": "Each variant of the configurable product appears once on the PDP with the rep's remaining allotment, none missing (BMP-492 type duplicate excluded by data), and a quantity can be entered.",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90)",
+      "In Web Admin (/admin) > Users find the created user @rep.userName and click Manage > Shop As",
+      "Open the PDP of @product.name",
+      "Read every variant row and its remaining allotment",
+      "Enter a quantity of 1 in the first row"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [],
+    "assertions": [
+      "Each value of @product.variantValuesInDisplayOrder appears exactly once; none is missing",
+      "Each row shows a remaining allotment",
+      "The quantity field accepts the entered quantity"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases EDG-004, SAN-034, SAN-006",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key."
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM",
+        "minVariants": 2
+      }
+    },
+    {
+      "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+      "alias": "preset",
+      "params": {
+        "productSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "USER_BIWW_REP",
+      "alias": "rep",
+      "params": {
+        "store": "BNJM",
+        "role": "Sales Rep",
+        "preset": "@preset.presetName"
+      }
+    }
+  ],
+  "linkedCases": [
+    "EDG-004",
+    "SAN-034",
+    "SAN-006"
+  ],
+  "sources": [
+    {
+      "value": "product",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:13",
+      "kind": "literal",
+      "keyPath": "PRODUCT",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "preset",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:14",
+      "kind": "literal",
+      "keyPath": "PRESET",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "rep",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:15",
+      "kind": "literal",
+      "keyPath": "REP",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "Sales Rep",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:40",
+      "kind": "literal",
+      "keyPath": "ROLE_SALES_REP",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "1",
+      "location": "tests/webstore/ProductDisplayPage/PdpContentTest.spec.ts:42",
+      "kind": "literal",
+      "keyPath": "QUANTITY",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

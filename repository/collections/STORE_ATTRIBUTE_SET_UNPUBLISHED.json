@@ -1,0 +1,112 @@
+{
+  "schemaVersion" : 1,
+  "key" : "STORE_ATTRIBUTE_SET_UNPUBLISHED",
+  "spec" : {
+    "file" : "specs/znode-web-v1-api.json",
+    "operations" : [ "POST /GlobalAttributeEntity/SaveEntityAttributeDetails" ],
+    "additional" : [ {
+      "file" : "specs/Znode Engine API V2 V2.json",
+      "operations" : [ "POST /v2/b-stores/{portalId}/publish" ]
+    } ]
+  },
+  "create" : {
+    "steps" : [ {
+      "name" : "keepValue",
+      "method" : "POST",
+      "path" : "/GlobalAttributeEntity/SaveEntityAttributeDetails",
+      "payloadTemplate" : "payloads/STORE_ATTRIBUTE_SET_PUBLISHED.keepValue.json",
+      "undo" : {
+        "method" : "POST",
+        "path" : "/v2/b-stores/{portalId}/publish",
+        "bodyTemplate" : "payloads/STORE_ATTRIBUTE_SET_PUBLISHED.publishStore.json"
+      }
+    }, {
+      "name" : "setValue",
+      "method" : "POST",
+      "path" : "/GlobalAttributeEntity/SaveEntityAttributeDetails",
+      "payloadTemplate" : "payloads/STORE_ATTRIBUTE_SET_PUBLISHED.setValue.json",
+      "undo" : {
+        "method" : "POST",
+        "path" : "/GlobalAttributeEntity/SaveEntityAttributeDetails",
+        "bodyTemplate" : "payloads/STORE_ATTRIBUTE_SET_PUBLISHED.restoreValue.json"
+      }
+    } ],
+    "id" : "{globalAttributeId}",
+    "inputsFromDb" : {
+      "portalId" : {
+        "key" : "STORE_ATTRIBUTE_VALUE",
+        "output" : "portalId",
+        "params" : {
+          "store" : "{store}",
+          "attributeCode" : "{attributeCode}"
+        }
+      },
+      "globalAttributeId" : {
+        "key" : "STORE_ATTRIBUTE_VALUE",
+        "output" : "globalAttributeId",
+        "params" : {
+          "store" : "{store}",
+          "attributeCode" : "{attributeCode}"
+        }
+      },
+      "previousValue" : {
+        "key" : "STORE_ATTRIBUTE_VALUE",
+        "output" : "attributeValue",
+        "params" : {
+          "store" : "{store}",
+          "attributeCode" : "{attributeCode}"
+        }
+      }
+    },
+    "constants" : {
+      "entityType" : "Store",
+      "localeId" : 1,
+      "targetPublishState" : "PRODUCTION",
+      "publishContent" : "StoreSettings",
+      "takeFromDraftFirst" : true
+    },
+    "generated" : {
+      "uniqueSuffix" : {
+        "kind" : "uniqueSuffix"
+      }
+    },
+    "runIdTag" : {
+      "step" : "setValue",
+      "field" : "/Attributes/0/AttributeValue",
+      "format" : "TDA-{runId}-",
+      "property" : "attributeValue"
+    },
+    "outputs" : {
+      "attributeValue" : {
+        "from" : "payload",
+        "step" : "setValue",
+        "pointer" : "/Attributes/0/AttributeValue"
+      },
+      "previousValue" : {
+        "from" : "value",
+        "name" : "previousValue"
+      },
+      "attributeCode" : {
+        "from" : "value",
+        "name" : "attributeCode"
+      },
+      "store" : {
+        "from" : "value",
+        "name" : "store"
+      },
+      "portalId" : {
+        "from" : "value",
+        "name" : "portalId"
+      }
+    }
+  },
+  "teardown" : {
+    "notRemovable" : true,
+    "reason" : "Existing store attribute: the previous value is restored and the store republished by the step undos"
+  },
+  "specFingerprint" : "sha256:499c3cb464c58e5c4ecd084f7f32b612861cb30076cb49dcc76e8a541c55d7a8",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T09:00:31Z",
+  "verifiedHash" : "sha256:ce994e3a14b9b2a0f26928b7c269e62bcd023c91f23807b69fb1b6653fd8040b"
+}

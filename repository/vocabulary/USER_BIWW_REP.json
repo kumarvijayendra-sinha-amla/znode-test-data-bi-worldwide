@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "key": "USER_BIWW_REP",
+  "entity": "biww_user",
+  "type": "allotment_holder",
+  "constraints": {
+    "role": "{role}",
+    "isActive": "true",
+    "preset": "{preset}"
+  },
+  "scope": {
+    "store": "{store}"
+  },
+  "usage": "consumable",
+  "description": "BI WORLDWIDE storefront user (Sales Rep or Market Coordinator) created with an allotment preset, so it holds the preset's allotments. No password: the Admin opens its storefront with Web Admin Shop As. Kept after the run.",
+  "declaredParams": {
+    "store": {
+      "type": "string",
+      "description": "Store code (ZnodePortal.StoreCode)"
+    },
+    "role": {
+      "type": "string",
+      "description": "BIWW role as stored: 'Sales Rep' or 'Market Coordinator'"
+    },
+    "preset": {
+      "type": "string",
+      "description": "Allotment preset name (from ALLOTMENT_PRESET_FOR_PRODUCT)"
+    }
+  },
+  "status": "active"
+}

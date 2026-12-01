@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "key": "STORE_ATTRIBUTE_SET_UNPUBLISHED",
+  "entity": "store_attribute_values",
+  "type": "attribute_set_unpublished",
+  "constraints": {
+    "attributeCode": "{attributeCode}",
+    "attributeValue": "generated",
+    "published": "false"
+  },
+  "scope": {
+    "store": "{store}"
+  },
+  "usage": "consumable",
+  "description": "Sets one store-level global attribute of the store to a run-unique text WITHOUT publishing the store; teardown restores the previous value and publishes the store.",
+  "declaredParams": {
+    "store": {
+      "type": "string",
+      "description": "Store code (ZnodePortal.StoreCode)"
+    },
+    "attributeCode": {
+      "type": "string",
+      "description": "Global attribute code of entity Store"
+    }
+  },
+  "status": "active"
+}

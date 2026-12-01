@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts > SAN-004: Verify Add to Cart and Redeem Now add the entered sizes",
+  "scenario": {
+    "summary": "Quantities entered for sizes on the PDP are added to the cart by Add to Cart, and Redeem Now opens the Cart and Checkout.",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90)",
+      "In Web Admin (/admin) > Users find the created user @rep.userName and click Manage > Shop As",
+      "Open the PDP of @product.name",
+      "Enter quantity 1 for two sizes and click Add to Cart",
+      "Open the cart",
+      "Back on the PDP enter a quantity and click Redeem Now"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [
+      "Cart lines are added for the created user (kept)"
+    ],
+    "assertions": [
+      "Cart lines contain the entered sizes and quantities",
+      "Redeem Now opens the Cart and then Checkout"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases SAN-004",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key."
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM",
+        "minVariants": 2
+      }
+    },
+    {
+      "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+      "alias": "preset",
+      "params": {
+        "productSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "USER_BIWW_REP",
+      "alias": "rep",
+      "params": {
+        "store": "BNJM",
+        "role": "Sales Rep",
+        "preset": "@preset.presetName"
+      }
+    }
+  ],
+  "linkedCases": [
+    "SAN-004"
+  ],
+  "sources": [
+    {
+      "value": "product",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:14",
+      "kind": "literal",
+      "keyPath": "PRODUCT",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "preset",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:15",
+      "kind": "literal",
+      "keyPath": "PRESET",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "rep",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:16",
+      "kind": "literal",
+      "keyPath": "REP",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "2",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:31",
+      "kind": "literal",
+      "keyPath": "SIZES_TO_ADD",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "1",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:30",
+      "kind": "literal",
+      "keyPath": "QUANTITY",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "1",
+      "location": "tests/webstore/ProductDisplayPage/PdpCartOrderTest.spec.ts:79",
+      "kind": "literal",
+      "keyPath": "enterQuantityInRowsThatAccept",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

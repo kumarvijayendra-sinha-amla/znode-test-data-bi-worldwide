@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpAdminViewTest.spec.ts > SCN-003: Verify an Admin can redeem an in-stock size",
+  "scenario": {
+    "summary": "The Admin on the storefront redeems one unit of an in-stock size from the PDP and places the order.",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90); no Shop As",
+      "Open the PDP of @product.name",
+      "Enter 1 for an in-stock size and Redeem Now",
+      "Place the order"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [
+      "The test places an order (kept) and lowers shared inventory by 1"
+    ],
+    "assertions": [
+      "The order is placed"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases SCN-003",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key."
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM",
+        "minVariantStock": 1
+      }
+    }
+  ],
+  "linkedCases": [
+    "SCN-003"
+  ],
+  "sources": [
+    {
+      "value": "product",
+      "location": "tests/webstore/ProductDisplayPage/PdpAdminViewTest.spec.ts:12",
+      "kind": "literal",
+      "keyPath": "PRODUCT",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "1",
+      "location": "tests/webstore/ProductDisplayPage/PdpAdminViewTest.spec.ts:20",
+      "kind": "literal",
+      "keyPath": "QUANTITY",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

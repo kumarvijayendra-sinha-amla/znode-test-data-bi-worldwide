@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+  "entity": "allotment_preset",
+  "type": "covering_preset",
+  "constraints": {
+    "parentSku": "{productSku}",
+    "coversEveryActiveVariant": "{fullCoverage}",
+    "quantityAllocated": "> 0"
+  },
+  "scope": {},
+  "usage": "read-only",
+  "description": "Allotment preset whose rows give a positive allocation to every active variant of the configurable product; a rep created with this preset gets those allotments.",
+  "declaredParams": {
+    "productSku": {
+      "type": "string",
+      "description": "Parent SKU of the configurable product"
+    },
+    "fullCoverage": {
+      "type": "boolean",
+      "description": "Optional: false = a preset covering at least one active variant is enough; left out = every active variant must be covered",
+      "optional": true
+    }
+  },
+  "status": "active"
+}

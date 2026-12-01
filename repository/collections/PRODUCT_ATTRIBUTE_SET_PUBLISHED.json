@@ -1,0 +1,91 @@
+{
+  "schemaVersion" : 1,
+  "key" : "PRODUCT_ATTRIBUTE_SET_PUBLISHED",
+  "spec" : {
+    "file" : "specs/znode-web-v1-api.json",
+    "operations" : [ "POST /Products/UpdateProductAttributeValue" ]
+  },
+  "create" : {
+    "steps" : [ {
+      "name" : "setValue",
+      "method" : "POST",
+      "path" : "/Products/UpdateProductAttributeValue",
+      "payloadTemplate" : "payloads/PRODUCT_ATTRIBUTE_SET_PUBLISHED.set.json",
+      "undo" : {
+        "method" : "POST",
+        "path" : "/Products/UpdateProductAttributeValue",
+        "bodyTemplate" : "payloads/PRODUCT_ATTRIBUTE_SET_PUBLISHED.restore.json"
+      }
+    } ],
+    "id" : "{pimProductId}",
+    "inputsFromDb" : {
+      "previousValue" : {
+        "key" : "PRODUCT_ATTRIBUTE_VALUE",
+        "output" : "attributeValue",
+        "params" : {
+          "productSku" : "{productSku}",
+          "attributeCode" : "{attributeCode}"
+        }
+      },
+      "pimProductId" : {
+        "key" : "PRODUCT_ATTRIBUTE_VALUE",
+        "output" : "pimProductId",
+        "params" : {
+          "productSku" : "{productSku}",
+          "attributeCode" : "{attributeCode}"
+        }
+      },
+      "pimAttributeId" : {
+        "key" : "PRODUCT_ATTRIBUTE_VALUE",
+        "output" : "pimAttributeId",
+        "params" : {
+          "productSku" : "{productSku}",
+          "attributeCode" : "{attributeCode}"
+        }
+      }
+    },
+    "constants" : {
+      "localeCode" : "en-US",
+      "republish" : true
+    },
+    "generated" : {
+      "uniqueSuffix" : {
+        "kind" : "uniqueSuffix"
+      }
+    },
+    "runIdTag" : {
+      "step" : "setValue",
+      "field" : "/PIMAttributeCodeValueList/0/AttributeValues",
+      "format" : "TDA-{runId}-",
+      "property" : "textAreaValue"
+    },
+    "outputs" : {
+      "attributeValue" : {
+        "from" : "payload",
+        "step" : "setValue",
+        "pointer" : "/PIMAttributeCodeValueList/0/AttributeValues"
+      },
+      "previousValue" : {
+        "from" : "value",
+        "name" : "previousValue"
+      },
+      "productSku" : {
+        "from" : "value",
+        "name" : "productSku"
+      },
+      "attributeCode" : {
+        "from" : "value",
+        "name" : "attributeCode"
+      }
+    }
+  },
+  "teardown" : {
+    "notRemovable" : true,
+    "reason" : "Existing product attribute: the previous value is restored and the product republished by the step undo"
+  },
+  "specFingerprint" : "sha256:b24390aa508ae1a3f4dfa6af4c5e83fc52376b9501ef75553001087bd2f2d7f2",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T09:00:41Z",
+  "verifiedHash" : "sha256:500ec57282c9027192822e79a054421e0d50e810d94076cf2647d51b6f9be01e"
+}

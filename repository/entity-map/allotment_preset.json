@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "entity": "allotment_preset",
+  "tables": [
+    "cso.TblCustom_Preset",
+    "cso.TblCustom_PresetDataMapper"
+  ],
+  "joins": [
+    { "from": "cso.TblCustom_Preset.PresetName", "to": "cso.TblCustom_PresetDataMapper.PresetName", "kind": "inner" }
+  ],
+  "properties": {
+    "presetId": "cso.TblCustom_Preset.Id",
+    "presetName": "cso.TblCustom_Preset.PresetName",
+    "parentSku": "cso.TblCustom_PresetDataMapper.ParentSKU",
+    "childSku": "cso.TblCustom_PresetDataMapper.ChildSKU",
+    "quantityAllocated": "cso.TblCustom_PresetDataMapper.QuantityAllocated"
+  },
+  "maskedColumns": [],
+  "schemaFingerprint": "sha256:8386d9d1f6a96e924de7b0ffc717fe2e2a7031a0c0ac532bee0043d3fce62f93",
+  "scannedAt": "2026-11-27T00:00:00Z",
+  "status": "active"
+}

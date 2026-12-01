@@ -10,10 +10,10 @@ history (atstage, Znode suites) and does NOT describe BI Worldwide; keep it for 
 | Field | Value |
 | --- | --- |
 | Environment | `qa` = BI Worldwide bnjm-dv (`TDA_ENV_NAME=qa`; DB 172.21.44.4 over VPN; API gateway apigateways-bnjm-dv.znodecorp.com with a dedicated client; storefront webstore-bnjm-dv.znodecorp.com; store code BNJM = PortalId 10) |
-| Framework | Playwright fork `D:\znode-biww-playwright-automation-fork` (moved from `D:\IdeaFestNov\...`), one branch per story `qa/<KEY>-<slug>` from `origin/master`; runs with `ENV=qa` (config/qa.json) |
-| Release | core and adapter 0.19.0 |
-| Last updated | 2026-11-27 |
-| Next step | BMP-94 (Cart and Checkout page): human approval round 1, release core 0.21.0, then live verify of the collections and the scripts (step 4) (see "2026-11-27: story BMP-94" below). Needs core 0.21.0 (local generator branch `feat/collection-lookups-constant-sets`, not released) **BMP-84**: commit both BMP-84 branches on the user's word; log defects (placeholder text, Account tab labels) on the user's word; fix the create-path Web Admin id gap; TC005 when a category Admin account exists |
+| Framework | Playwright fork (local path differs per machine: `D:\znode-biww-playwright-automation-fork`, `D:\Data Seed Playwright\znode-biww-playwright-automation-fork`); one branch per story (`qa/<KEY>-<slug>` or `dev_<KEY>`, e.g. BMP-90 on `dev_BMP90`); runs with `ENV=qa` (config/qa.json) |
+| Release | core and adapter 0.22.0 (plugin tda-agents 0.22.0), from the BMP-90 merge; `dev` was on 0.21.0 |
+| Last updated | 2026-12-01 |
+| Next step | **BMP-90**: PRs open (data repo #7, framework #6). Open qa issue for the QA owner: BNJM MyAllotments (1471) inactive with no value (SAN-024 fails until restored; user: "Ignore for now", 2026-11-30). tda changes needed: full-group store-attribute collection + untagged restore values, lease per product+attribute, DB lookup between steps (rep address). **BMP-94** (Cart and Checkout page): live verify of the collections and the scripts (step 4) (see "2026-11-27: story BMP-94" below). **BMP-84**: commit both BMP-84 branches on the user's word; log defects (placeholder text, Account tab labels) on the user's word; fix the create-path Web Admin id gap; TC005 when a category Admin account exists |
 
 ### 2026-11-26: setup for new tests (/new-test)
 
@@ -31,6 +31,36 @@ history (atstage, Znode suites) and does NOT describe BI Worldwide; keep it for 
   `--serial` (no `fallbackWorktree` in `runs`).
 - Still open: the copied Znode vocabulary/queries/collections are unverified for bnjm-dv; 8 copied collections point to
   `specs/znode-core-api-v1.json`, which is not in `specs/`; `scanners.yaml` `migrated`/`swapped` still list Znode files.
+
+### 2026-11-27..30: story BMP-90 (PDP: name, Product ID, images, variants under "My Allotments", info sections, no prices)
+
+- Story files: `work/stories/BMP-90/` (story, spec-docs, analysis, challenges incl. section 5 outcome, keys-plan, tests-plan;
+  git-ignored). 76 QA-report cases -> 38 planned tests in 5 specs under `tests/webstore/ProductDisplayPage/`:
+  PdpContentTest (16), PdpAccessTest (3), PdpCartOrderTest (3), PdpAdminViewTest (2), PdpPublishTest (6 active).
+- Sign-in: Admin (ADMIN_USERNAME/ADMIN_PASSWORD, BMP-36 exception extended to BMP-90) on the storefront + Web Admin
+  Users > Manage > Shop As on a per-test `USER_BIWW_REP` (kept, never deleted; ~100 TDA- reps exist on qa now).
+  Page code: `page_actions/webstore/ProductDisplayPage/ProductAllotmentPage.ts`, `BnjmCartPage`, `utils/pdpTestSupport.ts`,
+  `utils/pdpPublishSupport.ts`, Shop As methods in `WebAdminPage.ts`.
+- Held (requirements + test bodies in `work/stories/BMP-90/held/`): EDG-023, SAN-015, SAN-043, SCN-004 (store attributes),
+  SAN-002, SAN-035 (lease per product), EDG-012, SAN-023 (exact-value writes). Manual: EDG-009, EDG-027 (XSS, user), SAN-028,
+  SAN-042, EDG-005 (import), SAN-039, EDG-010, EDG-024, EDG-029; data gap EDG-018.
+- INCIDENT 27 Nov (see challenges 5.1): store-attribute saves replace the whole attribute group, so the publish runs
+  removed BNJM `MyAllotments` ("My Products"). Teardown reported 0 failures. Store-attribute collections must not run until
+  fixed. Product attribute updates do not group-delete (BM035 23 rows identical before/after).
+- Publishes reach the storefront only after minutes: test waits (90-180 s) miss them, and SAN-014's restore publish had not
+  reached the storefront on 2026-11-30 (PDP order X Large..2X large while PIM order is 1..5).
+- Reference runs 2026-11-30 (`bin/tda run ... --serial`, 30 active + 6 held listed): normal 18 passed / 8 failed / 10 skipped,
+  fallback 17 / 9 / 10; teardown 0 failed. Failures: SCN-001 (rep has no address: data gap, needs tda lookup between steps
+  or an accountCode decision), SAN-005/SAN-021/SAN-017 (no product with Delivery/Product Details/Additional Information
+  data), SAN-024 (heading empty after the incident), SAN-036 (cart icon opens a drawer, case expects Place Your Order:
+  question), EDG-026 (no fallback image: candidate defect), EDG-019 (publish lag); fallback also SAN-025 (storefront order
+  out of sync). Known defects BMP-491..494 did not reproduce. 4 publish tests skipped by serial mode after EDG-019.
+- `check-hardcoded`: 30 tests, no hardcoded test data. Nothing committed (data repo BMP-90, framework dev_BMP90).
+- 2026-11-30 qa repairs: BM035 republished by the user in Admin; storefront variant order matches PIM again (2X large,
+  X Large, Large, Medium, Small; checked 09:38 UTC). OPEN for the QA owner: BNJM `MyAllotments` (globalAttributeId 1471)
+  is still inactive (IsActive=false, unchanged since 25 Nov) with no BNJM value row; the storefront shows the default
+  "My allotments". The user's Admin activation/save/publish attempts on 30 Nov did not persist to the qa DB (place-order
+  rows 492/493 unchanged since 06:47:58 UTC). SAN-024 fails until it is restored. User decision: "Ignore for now".
 
 ### 2026-11-26: story BMP-36 (Admin Dashboard - default landing page after login)
 

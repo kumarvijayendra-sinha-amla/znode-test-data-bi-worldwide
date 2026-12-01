@@ -1,0 +1,5 @@
+{
+  "Ids": "{parentPimProductId}",
+  "RevisionType": "{revisionType}",
+  "TargetPublishState": "{targetPublishState}"
+}

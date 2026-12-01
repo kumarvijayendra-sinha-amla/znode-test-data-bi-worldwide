@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpPublishTest.spec.ts > SAN-020: Verify each product shows its own Prop 65 value",
+  "scenario": {
+    "summary": "Two different products get different run-unique Prop 65 values and are published; each PDP shows its own value.",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90)",
+      "In Web Admin (/admin) > Users find the created user @rep.userName and click Manage > Shop As",
+      "Open the PDP of @product.name and read Prop 65",
+      "Open the PDP of @productB.name and read Prop 65"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [
+      "Collections change Admin data and publish; teardown restores the previous values and publishes again"
+    ],
+    "assertions": [
+      "Product A shows @prop65A.attributeValue",
+      "Product B shows @prop65B.attributeValue"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases SAN-020, EDG-001",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key.",
+      "The rep holds the preset of product A only (one preset per user); product B's PDP is viewed without allotments (FSD: every size is shown even without allocation)"
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM"
+      }
+    },
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "productB",
+      "params": {
+        "store": "BNJM",
+        "excludeSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+      "alias": "preset",
+      "params": {
+        "productSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "USER_BIWW_REP",
+      "alias": "rep",
+      "params": {
+        "store": "BNJM",
+        "role": "Sales Rep",
+        "preset": "@preset.presetName"
+      }
+    },
+    {
+      "key": "PRODUCT_ATTRIBUTE_SET_PUBLISHED",
+      "alias": "prop65A",
+      "params": {
+        "productSku": "@product.parentProductSku",
+        "attributeCode": "Prop65"
+      }
+    },
+    {
+      "key": "PRODUCT_ATTRIBUTE_SET_PUBLISHED",
+      "alias": "prop65B",
+      "params": {
+        "productSku": "@productB.parentProductSku",
+        "attributeCode": "Prop65"
+      }
+    }
+  ],
+  "linkedCases": [
+    "SAN-020",
+    "EDG-001"
+  ],
+  "sources": [
+    {
+      "value": "prop65A",
+      "location": "tests/webstore/ProductDisplayPage/PdpPublishTest.spec.ts:20",
+      "kind": "literal",
+      "keyPath": "PROP65_A",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "prop65B",
+      "location": "tests/webstore/ProductDisplayPage/PdpPublishTest.spec.ts:21",
+      "kind": "literal",
+      "keyPath": "PROP65_B",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

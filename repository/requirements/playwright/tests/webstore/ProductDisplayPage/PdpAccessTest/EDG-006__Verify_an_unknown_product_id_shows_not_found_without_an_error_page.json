@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpAccessTest.spec.ts > EDG-006: Verify an unknown product id shows not found without an error page",
+  "scenario": {
+    "summary": "Opening a PDP URL with an unknown product id (test config) shows a not-found page without a stack trace. The restricted-category part of EDG-006 is held (no key yet).",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90)",
+      "In Web Admin (/admin) > Users find the created user @rep.userName and click Manage > Shop As",
+      "Open a PDP URL with an unknown product id (config value)"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [],
+    "assertions": [
+      "A not-found page is shown",
+      "No stack trace or server error page"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases EDG-006",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key.",
+      "Source pass 2026-11-27: the unknown product id (UNKNOWN_PRODUCT_ID, PdpAccessTest.spec.ts:29) is made up by the test (created-by-test); nothing checks that no product has that publish id on qa, so the not-found clause relies on that assumption."
+    ],
+    "confidence": "medium",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM"
+      }
+    },
+    {
+      "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+      "alias": "preset",
+      "params": {
+        "productSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "USER_BIWW_REP",
+      "alias": "rep",
+      "params": {
+        "store": "BNJM",
+        "role": "Sales Rep",
+        "preset": "@preset.presetName"
+      }
+    }
+  ],
+  "linkedCases": [
+    "EDG-006"
+  ],
+  "sources": [
+    {
+      "value": "product",
+      "location": "tests/webstore/ProductDisplayPage/PdpAccessTest.spec.ts:13",
+      "kind": "literal",
+      "keyPath": "PRODUCT",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "preset",
+      "location": "tests/webstore/ProductDisplayPage/PdpAccessTest.spec.ts:14",
+      "kind": "literal",
+      "keyPath": "PRESET",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "rep",
+      "location": "tests/webstore/ProductDisplayPage/PdpAccessTest.spec.ts:15",
+      "kind": "literal",
+      "keyPath": "REP",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    },
+    {
+      "value": "99999999",
+      "location": "tests/webstore/ProductDisplayPage/PdpAccessTest.spec.ts:29",
+      "kind": "literal",
+      "keyPath": "UNKNOWN_PRODUCT_ID",
+      "sensitive": false,
+      "profiled": false,
+      "role": "created-by-test"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}

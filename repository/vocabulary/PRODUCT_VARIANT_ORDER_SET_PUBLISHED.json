@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "key": "PRODUCT_VARIANT_ORDER_SET_PUBLISHED",
+  "entity": "product_variants",
+  "type": "display_order_set_published",
+  "constraints": {
+    "parentSku": "{productSku}",
+    "variantSku": "{variantSku}",
+    "displayOrder": "{displayOrder}",
+    "published": "true"
+  },
+  "scope": {},
+  "usage": "consumable",
+  "description": "Changes the associated-product display order of one variant of a configurable product and publishes the product; teardown restores the previous order and publishes it again.",
+  "declaredParams": {
+    "productSku": {
+      "type": "string",
+      "description": "Parent SKU of the configurable product"
+    },
+    "variantSku": {
+      "type": "string",
+      "description": "SKU of the variant to move"
+    },
+    "displayOrder": {
+      "type": "integer",
+      "description": "New display order"
+    }
+  },
+  "status": "active"
+}

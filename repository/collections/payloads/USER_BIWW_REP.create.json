@@ -1,0 +1,14 @@
+{
+  "storeCode": "{store}",
+  "userName": "{runIdTag}{uniqueSuffix}@example.test",
+  "email": "{runIdTag}{uniqueSuffix}@example.test",
+  "firstName": "{firstName}",
+  "lastName": "{uniqueSuffix}",
+  "isActive": "{isActive}",
+  "emailOptIn": "{emailOptIn}",
+  "smsOptIn": "{smsOptIn}",
+  "role": "{role}",
+  "preset": "{preset}",
+  "market": "{market}",
+  "shipperID": "{uniqueSuffix}"
+}

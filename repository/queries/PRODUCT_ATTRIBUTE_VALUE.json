@@ -1,0 +1,29 @@
+{
+  "schemaVersion" : 1,
+  "key" : "PRODUCT_ATTRIBUTE_VALUE",
+  "sql" : "SELECT TOP 1 p.SKU AS sku, p.PimProductId AS pimProductId, a.PimAttributeId AS pimAttributeId, a.AttributeCode AS attributeCode, CONCAT(COALESCE((SELECT TOP 1 t.AttributeValue FROM dbo.ZnodePimProductAttributeTextAreaValue t INNER JOIN dbo.ZnodeLocale tl ON tl.LocaleId = t.LocaleId WHERE t.PimAttributeValueId = v.PimAttributeValueId AND tl.IsDefault = @defaultLocale ORDER BY t.PimProductAttributeTextAreaValueId), (SELECT TOP 1 vl.AttributeValue FROM dbo.ZnodePimAttributeValueLocale vl INNER JOIN dbo.ZnodeLocale ll ON ll.LocaleId = vl.LocaleId WHERE vl.PimAttributeValueId = v.PimAttributeValueId AND ll.IsDefault = @defaultLocale ORDER BY vl.ZnodePimAttributeValueLocaleId), (SELECT CONCAT_WS(@listSeparator, MAX(CASE WHEN g.rn = @n1 THEN g.id END), MAX(CASE WHEN g.rn = @n2 THEN g.id END), MAX(CASE WHEN g.rn = @n3 THEN g.id END), MAX(CASE WHEN g.rn = @n4 THEN g.id END), MAX(CASE WHEN g.rn = @n5 THEN g.id END), MAX(CASE WHEN g.rn = @n6 THEN g.id END), MAX(CASE WHEN g.rn = @n7 THEN g.id END), MAX(CASE WHEN g.rn = @n8 THEN g.id END), MAX(CASE WHEN g.rn = @n9 THEN g.id END), MAX(CASE WHEN g.rn = @n10 THEN g.id END)) FROM (SELECT m.MediaId AS id, ROW_NUMBER() OVER (ORDER BY m.PimProductAttributeMediaId) AS rn FROM dbo.ZnodePimProductAttributeMedia m INNER JOIN dbo.ZnodeLocale ml ON ml.LocaleId = m.LocaleId WHERE m.PimAttributeValueId = v.PimAttributeValueId AND ml.IsDefault = @defaultLocale AND m.MediaId IS NOT NULL) g HAVING COUNT(g.id) >= @n1)), NULL) AS attributeValue FROM dbo.ZnodePimProduct p INNER JOIN dbo.ZnodePimAttribute a ON a.AttributeCode = @attributeCode AND a.IsCategory = @categoryAttribute LEFT JOIN dbo.ZnodePimAttributeValue v ON v.PimProductId = p.PimProductId AND v.PimAttributeId = a.PimAttributeId WHERE p.SKU = @productSku AND (@preferred IS NULL OR p.SKU = @preferred) ORDER BY p.PimProductId, a.PimAttributeId, v.PimAttributeValueId",
+  "params" : [ "defaultLocale", "listSeparator", "n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "attributeCode", "categoryAttribute", "productSku", "preferred" ],
+  "constants" : {
+    "defaultLocale" : "1",
+    "listSeparator" : ",",
+    "categoryAttribute" : "0",
+    "n1" : "1",
+    "n2" : "2",
+    "n3" : "3",
+    "n4" : "4",
+    "n5" : "5",
+    "n6" : "6",
+    "n7" : "7",
+    "n8" : "8",
+    "n9" : "9",
+    "n10" : "10"
+  },
+  "outputs" : [ "sku", "pimProductId", "pimAttributeId", "attributeCode", "attributeValue" ],
+  "identity" : "sku",
+  "schemaFingerprint" : "sha256:3a49f4c2e3aa6f7425e3b0260b0230ecde2731afb4a72ba4f43e5b03463abe24",
+  "vocabularyFingerprint" : "sha256:9862b0d38ba624f06f26601e4c2a828776b866ad73505c22617494b681d88733",
+  "status" : "active",
+  "createdAt" : "2026-11-27T00:00:00Z",
+  "lastValidated" : "2026-11-27T10:37:56Z",
+  "verifiedHash" : "sha256:5e4bce2a192ebb5c0f79929f82179985a4ad63a1c120185b2eb6035e8f2b5172"
+}

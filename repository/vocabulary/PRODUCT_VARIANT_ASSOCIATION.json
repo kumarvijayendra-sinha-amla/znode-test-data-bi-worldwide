@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "key": "PRODUCT_VARIANT_ASSOCIATION",
+  "entity": "product_variants",
+  "type": "variant_association",
+  "constraints": {
+    "productSku": "{productSku}",
+    "variantSku": "{variantSku}",
+    "associationAttributeIdEmpty": "true"
+  },
+  "scope": {},
+  "usage": "read-only",
+  "description": "Current PIM association row of one variant of a configurable product (ids, display order, default flag, bundle quantity), only for parents whose association rows all have an empty attribute id. Used to change and restore the display order.",
+  "declaredParams": {
+    "productSku": {
+      "type": "string",
+      "description": "Parent SKU of the configurable product (ZnodePimProduct.SKU)"
+    },
+    "variantSku": {
+      "type": "string",
+      "description": "SKU of the associated variant (ZnodePimProduct.SKU)"
+    }
+  },
+  "status": "active"
+}

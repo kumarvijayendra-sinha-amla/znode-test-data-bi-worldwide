@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "testId": "tests/webstore/ProductDisplayPage/PdpPublishTest.spec.ts > EDG-016: Verify a saved Prop 65 shows only after publishing",
+  "scenario": {
+    "summary": "A Prop 65 value saved without publishing does not show on the PDP; after publishing it shows. Only the 'before publish' half is coverable: the resolver creates all data before the test, so a publish in the middle of the test needs a mechanism that does not exist yet; the after-publish behaviour is covered by EDG-012, SAN-018, EDG-023 and SCN-004.",
+    "steps": [
+      "Sign in on the storefront /login as the project's Admin (ADMIN_USERNAME / ADMIN_PASSWORD; BMP-36 exception extended to BMP-90)",
+      "In Web Admin (/admin) > Users find the created user @rep.userName and click Manage > Shop As",
+      "Open the PDP of @product.name",
+      "Inspect the information sections"
+    ],
+    "entitiesTouched": [
+      "product",
+      "user"
+    ],
+    "stateChanges": [
+      "Collections change Admin data and publish; teardown restores the previous values and publishes again"
+    ],
+    "assertions": [
+      "Before publish: no Prop 65 section (value saved, not published)",
+      "After publish: Prop 65 shows the value (not coverable yet)"
+    ],
+    "evidence": [
+      "Jira BMP-90 story, AC1-AC8 and business rules (work/stories/BMP-90/story.md)",
+      "FSD 'Functional Specification Document_Benjamin Moore_v1.0', section Product Detail Page (digest work/stories/BMP-90/spec-docs.md); Jira wins over the FSD where they differ (user decision 2026-11-27)",
+      "QA-report cases EDG-016, EDG-017",
+      "work/stories/BMP-90/tests-plan.md and analysis.md section 6 (user answers 2026-11-27)",
+      "Sign-in: the Admin account from ADMIN_USERNAME / ADMIN_PASSWORD (config fixture, never stored) signs in on the storefront and uses Web Admin Shop As; this is the BMP-36 shared Admin exception, extended to BMP-90 by the user 2026-11-27. It is not a data key."
+    ],
+    "confidence": "low",
+    "needsReview": true
+  },
+  "requires": [
+    {
+      "key": "PRODUCT_CONFIGURABLE_ALLOTMENT_PDP",
+      "alias": "product",
+      "params": {
+        "store": "BNJM",
+        "hasProp65": false
+      }
+    },
+    {
+      "key": "ALLOTMENT_PRESET_FOR_PRODUCT",
+      "alias": "preset",
+      "params": {
+        "productSku": "@product.parentProductSku"
+      }
+    },
+    {
+      "key": "USER_BIWW_REP",
+      "alias": "rep",
+      "params": {
+        "store": "BNJM",
+        "role": "Sales Rep",
+        "preset": "@preset.presetName"
+      }
+    },
+    {
+      "key": "PRODUCT_ATTRIBUTE_SET_PUBLISHED",
+      "alias": "prop65Set",
+      "params": {
+        "productSku": "@product.parentProductSku",
+        "attributeCode": "Prop65",
+        "publish": false
+      }
+    }
+  ],
+  "linkedCases": [
+    "EDG-016",
+    "EDG-017"
+  ],
+  "sources": [
+    {
+      "value": "prop65Set",
+      "location": "tests/webstore/ProductDisplayPage/PdpPublishTest.spec.ts:19",
+      "kind": "literal",
+      "keyPath": "PROP65_SET",
+      "sensitive": false,
+      "profiled": false,
+      "role": "config"
+    }
+  ],
+  "strategy": "migrate",
+  "status": "active"
+}
